@@ -596,6 +596,7 @@ function record(j,k,v){let ret=previousRecord(j,k,v);if(k==='weight'&&current){l
 function dynTag(d,r,j){
   if(!/第\s*1\s*周/.test(String(d.w||'')))return '';
   if(!r||r.pending)return '';
+  if(rowRole(d,r)!=='主项')return '';
   let reps=Number(String(r.repTarget).match(/\d+/)?.[0]);
   if(!Number.isFinite(reps)||reps<6||reps>15)return '';
   let rows=setRows(d),curName=String(val(d.s,r.n)||'').trim(),hasNext=false;
@@ -610,7 +611,7 @@ function dynTag(d,r,j){
 function dynHelp(d){
   const on=/第\s*1\s*周/.test(String(d?.w||''));
   const base='实际重量可自由输入任意数值（如 102.3、60.75），按输入原样保存。';
-  const dynamic='<b style="color:#d6f5a8">逐组动态反馈（本周为 block 第1周·已启用）：</b>本组填入 RPE（6–10）即自动推算下一组建议重量并填入其「实际重量」栏（绿色高亮）——<b style="color:#e0a94a">若本组未填实际重量，暂按计划重量推算（橙色虚边）；填入本组实际重量后自动按实际重算</b>。RPE 8=符合预期→维持；6–7→加重；9–10→减重。手填下一组重量则固定不覆盖。大周期不变；2.5kg 取整，主项 ±5%、辅助项 ±10%。';
+  const dynamic='<b style="color:#d6f5a8">逐组动态反馈（本周为 block 第1周·仅主项启用）：</b>本组填入 RPE（6–10）即自动推算下一组建议重量并填入其「实际重量」栏（绿色高亮）——<b style="color:#e0a94a">若本组未填实际重量，暂按计划重量推算（橙色虚边）；填入本组实际重量后自动按实际重算</b>。RPE 8=符合预期→维持；6–7→加重；9–10→减重。手填下一组重量则固定不覆盖。大周期不变；2.5kg 取整，主项 ±5%、辅助项 ±10%。';
   const plain='<b style="color:#9fb0a6">本训练周按原计划执行：</b>逐组 RPE 动态调重仅在每 block 第一周启用；本周填入 RPE 不会改变下一组重量，请按计划重量训练。';
   return '<div class="session-help">'+base+(on?dynamic:plain)+'</div>';
 }
@@ -621,6 +622,8 @@ function dynNextWeight(j){
   if(!/第\s*1\s*周/.test(String(current.w||'')))return;
   let d=current,rows=setRows(d),r=rows[j];
   if(!r||r.pending)return;
+  // 仅主项（比赛深蹲/卧推/硬拉/OHP）做 RPE 动态监控；副项与辅助项取消
+  if(rowRole(d,r)!=='主项')return;
   let log=getlog(d,j);
   let e=Number(log.rpe);
   if(!Number.isFinite(e)||e<6||e>10)return;          // 只认 6–10 的有效 RPE
