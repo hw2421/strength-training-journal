@@ -385,6 +385,46 @@ body.in-plan .home-bar{display:flex;align-items:center;gap:12px;padding:10px 5%;
   .ai-chip.on{border-color:var(--lime);background:rgba(213,250,117,.08)}
   .ai-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
   .ai-out{width:100%;min-height:240px;background:#0b0f0d;color:#dfe8db;border:1px solid var(--line);border-radius:10px;padding:12px;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+  /* ===== 监测面板 ===== */
+  .mon{border-color:#3d4d34;background:linear-gradient(160deg,#17201a,#141916 60%)}
+  .mon-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .mon-head>div{min-width:0}
+  .mon-status{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:5px}
+  .mon-light{width:11px;height:11px;border-radius:50%;flex:0 0 auto;display:inline-block}
+  .mon-light.g{background:#7ee787;box-shadow:0 0 10px rgba(126,231,135,.65)}
+  .mon-light.y{background:#ffd166;box-shadow:0 0 10px rgba(255,209,102,.65)}
+  .mon-light.r{background:#ff8a7a;box-shadow:0 0 10px rgba(255,138,122,.65)}
+  .mon-title{font-size:21px;font-weight:800;margin:0;line-height:1.3}
+  .mon-sub{font-size:12px;color:var(--muted);margin:4px 0 0;line-height:1.7}
+  .mon-head>button{font-size:12px;padding:8px 13px;flex:0 0 auto}
+  .mon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 0}
+  .mon-card{background:#101612;border:1px solid var(--line);border-radius:11px;padding:13px 14px;min-width:0}
+  .mon-card h4{margin:0 0 8px;font-size:10.5px;letter-spacing:1.6px;color:var(--muted);font-weight:800}
+  .mon-kv{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px dashed #232c25;font-size:12px}
+  .mon-kv:last-child{border-bottom:none}
+  .mon-kv span{color:var(--muted);min-width:0;overflow-wrap:anywhere}
+  .mon-kv b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mon-kv b.up{color:#8fe08a}.mon-kv b.down{color:#ffa48f}.mon-kv b.warn{color:#ffd166}
+  .mon-rules{display:grid;gap:8px;margin-top:14px}
+  .mon-rule{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#101612;font-size:12px;line-height:1.7}
+  .mon-rule.warn{border-color:#6e5a2a;background:#1d1a10}
+  .mon-rule.bad{border-color:#815449;background:#201411}
+  .mon-rule.ok{border-color:#35543a;background:#111a13}
+  .mon-rule i{font-style:normal;flex:0 0 auto;font-size:13px;line-height:1.4}
+  .mon-rule>div{min-width:0}
+  .mon-rule b{display:block;font-size:12.5px;margin-bottom:1px}
+  .mon-rule small{color:var(--muted);font-size:11.5px;line-height:1.65;display:block}
+  .mon-lifts{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  .mon-lift{display:grid;grid-template-columns:76px 200px 154px minmax(0,1fr);gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed #232c25;font-size:12px}
+  .mon-lift:last-child{border-bottom:none}
+  .mon-lift em{font-style:normal;color:var(--muted);font-size:10.5px;display:block;line-height:1.4}
+  .mon-lift b{font-variant-numeric:tabular-nums}
+  .mon-pred{text-align:right}
+  .mon-tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;white-space:nowrap}
+  .mon-tag.p{background:#1b2f1c;color:#8fe08a}
+  .mon-tag.s{background:#2d2a18;color:#ffd166}
+  .mon-tag.r{background:#331c18;color:#ffa48f}
+  @media(max-width:860px){.mon-grid{grid-template-columns:1fr}.mon-lift{grid-template-columns:62px 1fr 76px;font-size:11.5px}.mon-pred{display:none}}
   /* ===== 直连分析 ===== */
   .ai-cloud{border:1px solid #3d4d34;border-radius:12px;padding:14px 15px;background:linear-gradient(135deg,#182114,#121715);margin:16px 0 0}
   .ai-cloud-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:space-between}
@@ -1073,6 +1113,7 @@ function anaSessions(list,planName){
       rpeAvg:rpes.length?rpes.reduce(function(a,b){return a+b},0)/rpes.length:null,
       rpeMax:rpes.length?Math.max.apply(null,rpes):null,
       done:prog.done,n:prog.n,total:prog.total,
+      at:((db.timers&&db.timers[p.id+'|'+d.id]||{}).segments||[]).reduce(function(m,x){return m||x.start||null},null)||null,
       time:elapsed(db.timers[timerKey(d)])});
   }
   return out;
@@ -1202,7 +1243,7 @@ function showAnalysis(){
     var arr=m.byLift[l]||[];
     return {l:l,arr:arr,best:arr.length?Math.max.apply(null,arr.map(function(x){return x.e1})):null,last:arr.length?arr[arr.length-1].e1:null,tr:anaTrend(arr)};
   });
-  var flags=anaFlags(ss);
+  var mon=monBuild(ss);
   var recent=active.slice(-20);
   var chart=recent.length?anaChart(recent,anaScope==='current'):'';
   var hero='<div class="ana-hero">'
@@ -1221,9 +1262,9 @@ function showAnalysis(){
     }).join('')
     +'</tbody></table></section>';
   var rpeSec='<section class="panel"><h3>RPE 分布</h3>'+(m.rpes.length?'<div class="ana-bars">'+anaRpeBars(m.rpes)+'</div>':'<p class="muted">还没有填写 RPE。填写后这里会显示强度分布。</p>')+'</section>';
-  var flagSec='<section class="panel"><h3>疲劳与恢复信号</h3>'+(flags.length?'<div class="ana-flags">'+flags.map(function(f){return '<div class="ana-flag '+f.t+'"><b>'+(f.t==='warn'?'⚠ ':'✓ ')+esc(f.h)+'</b><small>'+esc(f.d)+'</small></div>'}).join('')+'</div>':'<p class="muted">暂无明显异常信号。</p>')+'</section>';
-  var cta='<div class="ai-cta"><div><h3>让模型深度分析这些记录</h3><p>先选择分析范围、分析重点和模型档位，再生成一份可直接粘贴到 WorkBuddy 的分析请求。数据与本地结论都会带上。</p></div><button class="primary" onclick="openAIPanel()">生成 AI 分析请求 →</button></div>';
-  var body=active.length?(hero+chartSec+mainTable+rpeSec+flagSec+cta):('<div class="ana-empty">还没有已完成的训练组。<br>先在训练日填写实际重量和次数，再回来分析。</div>'+cta);
+  var monSec=monRender(mon);
+  var cta='<div class="ai-cta"><div><h3>内置监测已给出结论</h3><p>状态灯、规则命中和 4 周预测都在本地算出，不联网。需要更深的解读与下周安排时，再把这份结构化简报交给模型。</p></div><button class="primary" onclick="openAIPanel()">交给模型深度分析 →</button></div>';
+  var body=active.length?(hero+monSec+chartSec+mainTable+rpeSec+cta):('<div class="ana-empty">还没有已完成的训练组。<br>先在训练日填写实际重量和次数，再回来分析。</div>'+cta);
   $('app').innerHTML='<div class="toolbar"><div><div class="eyebrow eb-teal">TRAINING ANALYSIS</div><h2>训练分析</h2></div><nav><button onclick="renderPlan()">← 训练日历</button><button onclick="setAnaScope(\''+(anaScope==='current'?'all':'current')+'\')">'+(anaScope==='current'?'查看全部记录':'只看当前计划')+'</button></nav></div>'
     +'<div class="ana-scope"><button class="'+(anaScope==='current'?'on':'')+'" onclick="setAnaScope(\'current\')">当前计划</button><button class="'+(anaScope==='all'?'on':'')+'" onclick="setAnaScope(\'all\')">全部记录</button><span class="muted" style="font-size:12px">'+(anaScope==='current'?esc(p.name):'所有已记录计划')+'</span></div>'
     +body+'<dialog id="aiPanel"></dialog>';
@@ -1274,6 +1315,8 @@ function buildAIRequest(use,forCloud){
   if(!forCloud)L.push('> '+modelTxt);
   L.push('> 生成时间：'+new Date().toLocaleDateString('zh-CN')+' · 数据范围：'+(aiCfg.range==='all'?'全部记录':'最近 '+use.length+' 次训练'));
   L.push('');
+  var monCtx=monBuild(use);
+  if(monCtx){L.push(monBrief(monCtx));L.push('')}
   L.push('## 我的训练背景');
   L.push('- 当前计划：'+(anaScope==='all'?'多个计划（见逐次训练表）':p.name));
   L.push('- 有效训练日：'+m.active.length+' 次');
@@ -1361,6 +1404,229 @@ function downloadAIRequest(){
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='训练分析请求_'+new Date().toISOString().slice(0,10)+'.md';
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
+
+/* ===== 内置监测数据库与分析引擎（规则随页面走，数据留本机） ===== */
+var MON={
+  version:1, baseN:8,
+  pain:/疼|痛|麻|刺|肿|发紧|不适|受伤|别着|拉伤|卡住|响/,
+  thr:{spike:1.3, drift:0.8, completion:0.85, slope:0.3, hiRpe:9},
+  limit:function(v,d){return v===null||v===undefined?'—':Number(v).toFixed(d===undefined?1:d)}
+};
+
+function monAvg(a,f){return a.length?a.reduce(function(s,x){return s+f(x)},0)/a.length:null}
+function monPct(v){return (v>=0?'+':'')+Math.round(v*100)+'%'}
+
+/* Theil-Sen：取所有点对斜率的中位数，抗单点异常 */
+function monReg(arr){
+  var n=arr.length;if(n<2)return null;
+  var sl=[],i,j;
+  for(i=0;i<n;i++)for(j=i+1;j<n;j++)sl.push((arr[j]-arr[i])/(j-i));
+  sl.sort(function(a,b){return a-b});
+  var slope=sl.length%2?sl[(sl.length-1)/2]:(sl[sl.length/2-1]+sl[sl.length/2])/2;
+  var b=[];
+  for(i=0;i<n;i++)b.push(arr[i]-slope*i);
+  b.sort(function(x,y){return x-y});
+  var icpt=b.length%2?b[(b.length-1)/2]:(b[b.length/2-1]+b[b.length/2])/2;
+  var ss=0;
+  for(i=0;i<n;i++){var e=arr[i]-(icpt+slope*i);ss+=e*e}
+  return {slope:slope,icpt:icpt,rmse:Math.sqrt(ss/n)};
+}
+
+/* 同一动作 + 同重量 + 同次数，最近一次 RPE 相对此前均值的漂移 */
+function monDrift(act){
+  var map={},out=[];
+  act.forEach(function(s,idx){
+    s.sets.forEach(function(st){
+      if(st.role!=='主项'||st.rpe===null)return;
+      var k=st.lift+'|'+st.w+'|'+st.reps;
+      (map[k]=map[k]||[]).push({rpe:st.rpe,idx:idx});
+    });
+  });
+  Object.keys(map).forEach(function(k){
+    var arr=map[k];if(arr.length<3)return;
+    var last=arr[arr.length-1],base=arr.slice(0,-1);
+    var bm=base.reduce(function(s,x){return s+x.rpe},0)/base.length;
+    if(last.rpe-bm>=MON.thr.drift){
+      var p=k.split('|');
+      out.push({lift:p[0],w:Number(p[1]),reps:Number(p[2]),from:bm,to:last.rpe,diff:last.rpe-bm});
+    }
+  });
+  out.sort(function(a,b){return b.diff-a.diff});
+  return out;
+}
+
+function monLifts(act){
+  return LIFTS.map(function(l){
+    var pts=[];
+    /* 每次训练只取该主项最好的一组；优先低次数组（Epley 在高次数下会高估） */
+    act.forEach(function(s){
+      var best=null,low=null;
+      s.sets.forEach(function(st){
+        if(st.role!=='主项'||st.lift!==l||!st.e1||st.e1<=0)return;
+        if(st.reps<=10&&(low===null||st.e1>low))low=st.e1;
+        if(best===null||st.e1>best)best=st.e1;
+      });
+      if(low!==null)pts.push(low);
+      else if(best!==null)pts.push(best);
+    });
+    if(!pts.length)return {lift:l,n:0,state:'n'};
+    var recent=pts.slice(-MON.baseN),reg=monReg(recent);
+    var last=recent[recent.length-1],best=Math.max.apply(null,recent);
+    if(recent.length<4)return {lift:l,n:recent.length,last:last,best:best,slope:null,pred:null,lo:null,hi:null,ahead:0,state:'n'};
+    var slope=reg?reg.slope:null,pred=null,lo=null,hi=null,state='s',ahead=Math.max(4,Math.round(recent.length*0.75));
+    if(reg){
+      var cap=Math.max(0.5,last*0.015);
+      if(reg.slope>cap)reg.slope=cap;
+      else if(reg.slope<-cap)reg.slope=-cap;
+      slope=reg.slope;
+      var raw=reg.icpt+reg.slope*(recent.length-1+ahead);
+      pred=last+(raw-last)*0.6;
+      var band=Math.min((reg.rmse||0)*1.96+Math.abs(pred-last)*0.15,last*0.12);
+      lo=Math.max(0,pred-band);hi=Math.min(last*1.5,pred+band);
+      if(lo>pred)lo=pred;
+      if(hi<pred)hi=pred;
+      if(reg.slope>MON.thr.slope)state='p';
+      else if(reg.slope<-MON.thr.slope||(last<best*0.95&&reg.slope<=0))state='r';
+    }
+    return {lift:l,n:recent.length,last:last,best:best,slope:slope,pred:pred,lo:lo,hi:hi,ahead:ahead,state:state};
+  });
+}
+
+function monBuild(ss){
+  var act=ss.filter(function(x){return x.sets.length});
+  if(!act.length)return null;
+  var base=act.slice(-MON.baseN);
+  var last3=act.slice(-3),prev=act.slice(-MON.baseN,-3);
+  var vNow=monAvg(last3,function(x){return x.vol});
+  var vBase=monAvg(prev,function(x){return x.vol});
+  var spike=(vBase&&vBase>0)?vNow/vBase:null;
+  var comp=base.reduce(function(s,x){return s+(x.total?x.n/x.total:1)},0)/base.length;
+  var rpeArr=base.filter(function(x){return x.rpeAvg!==null});
+  var rpeAvg=monAvg(rpeArr,function(x){return x.rpeAvg});
+  var hiRpe=base.filter(function(x){return x.rpeAvg!==null&&x.rpeAvg>=MON.thr.hiRpe}).length;
+  var drift=monDrift(act),lifts=monLifts(act);
+  var notes=anaRecentNotes(12).filter(function(n){return MON.pain.test(n.text)});
+  var hard=0,hardPrev=0,allM=0,allPrev=0;
+  act.forEach(function(s,idx){
+    var recent=idx>=act.length-MON.baseN;
+    s.sets.forEach(function(st){
+      if(st.role!=='主项'||!st.e1)return;
+      if(recent){allM++;if(st.w/st.e1>=0.75)hard++}
+      else{allPrev++;if(st.w/st.e1>=0.75)hardPrev++}
+    });
+  });
+  var hardRate=allM?hard/allM:null,hardPrevRate=(allPrev>=8)?hardPrev/allPrev:null;
+
+  var rules=[];
+  if(spike!==null&&spike>MON.thr.spike)rules.push({lv:'warn',code:'LOAD_SPIKE',t:'急性负荷陡增',d:'最近 3 次平均容量比之前高 '+monPct(spike-1)+'，超过 +30% 警戒线'});
+  else if(spike!==null&&spike<0.8)rules.push({lv:'ok',code:'LOAD_DROP',t:'负荷回落',d:'最近 3 次平均容量比之前低 '+Math.round((1-spike)*100)+'%，若是减载周属正常'});
+  if(comp<MON.thr.completion&&comp<0.5)rules.push({lv:'ok',code:'PARTIAL_LOG',t:'记录完整度偏低',d:'最近 '+base.length+' 次平均只记了 '+Math.round(comp*100)+'% 的计划组，完成率与容量对比仅供参考'});
+  else if(comp<MON.thr.completion)rules.push({lv:'warn',code:'COMPLETION',t:'完成率偏低',d:'最近 '+base.length+' 次平均完成 '+Math.round(comp*100)+'% 的计划组（未填写的辅助项也计入），低于 85%'});
+  if(drift.length)rules.push({lv:'warn',code:'RPE_DRIFT',t:'同重量 RPE 上升',d:drift.slice(0,2).map(function(x){return x.lift+' '+x.w+'kg×'+x.reps+'：RPE '+x.from.toFixed(1)+' → '+Number(x.to).toFixed(1)}).join('；')});
+  if(notes.length)rules.push({lv:'bad',code:'PAIN',t:'总结中出现疼痛信号',d:notes.slice(0,2).map(function(n){return n.label+'：'+n.text.slice(0,30)}).join('；')});
+  lifts.forEach(function(l){
+    if(l.state==='r')rules.push({lv:'bad',code:'E1RM_DOWN',t:l.lift+' e1RM 回落',d:'最近 '+l.n+' 次斜率 '+l.slope.toFixed(2)+' kg/次，当前 '+l.last.toFixed(1)+' kg，区间峰值 '+l.best.toFixed(1)+' kg'});
+    else if(l.state==='s'&&l.n>=5&&l.slope!==null)rules.push({lv:'warn',code:'PLATEAU',t:l.lift+' 停滞',d:'最近 '+l.n+' 次 e1RM 几乎无变化（斜率 '+l.slope.toFixed(2)+' kg/次），当前 '+l.last.toFixed(1)+' kg'});
+  });
+  if(hiRpe>=3)rules.push({lv:'warn',code:'HIGH_RPE',t:'高强度日偏多',d:'最近 '+base.length+' 次中有 '+hiRpe+' 次平均 RPE ≥ 9'});
+  if(!rules.length)rules.push({lv:'ok',code:'STEADY',t:'各项指标在基线内',d:'负荷、完成率、RPE 与 e1RM 均未触发警戒'});
+
+  var bads=rules.filter(function(r){return r.lv==='bad'}).length;
+  var fatCodes=['LOAD_SPIKE','RPE_DRIFT','COMPLETION','HIGH_RPE'];
+  var fatWarn=rules.filter(function(r){return r.lv==='warn'&&fatCodes.indexOf(r.code)>=0}).length;
+  var otherWarn=rules.filter(function(r){return r.lv==='warn'&&fatCodes.indexOf(r.code)<0}).length;
+  var level='g';
+  if(bads>=2||(bads>=1&&fatWarn>=1)||fatWarn>=2)level='r';
+  else if(bads>=1||fatWarn>=1||otherWarn>=1)level='y';
+
+  return {n:base.length,level:level,rules:rules,spike:spike,comp:comp,rpeAvg:rpeAvg,hiRpe:hiRpe,
+    hardRate:hardRate,hardPrevRate:hardPrevRate,drift:drift,lifts:lifts,
+    volNow:vNow,volBase:vBase,at:base.length?base[base.length-1].at:null};
+}
+
+function monRender(ctx){
+  if(!ctx)return '';
+  var lv=ctx.level,lvTxt={g:'状态正常',y:'需要关注',r:'优先恢复'}[lv];
+  var liftRows=ctx.lifts.filter(function(l){return l.n}).map(function(l){
+    var tag={p:['p','进步'],s:['s','停滞'],r:['r','回落'],n:['s','数据不足']}[l.state]||['s','—'];
+    return '<div class="mon-lift"><div><b style="color:'+COLORS[LIFTS.indexOf(l.lift)]+'">'+l.lift+'</b><em>'+l.n+' 次</em></div>'
+      +'<div><b>'+l.last.toFixed(1)+'</b> kg <em>峰值 '+l.best.toFixed(1)+'</em></div>'
+      +'<div><span class="mon-tag '+tag[0]+'">'+tag[1]+'</span><em>'+(l.slope===null?'—':(l.slope>=0?'+':'')+l.slope.toFixed(2)+' kg/次')+'</em></div>'
+      +'<div class="mon-pred"><b>'+(l.pred===null?'—':l.pred.toFixed(1))+'</b><em>'+(l.lo!==null&&l.hi!==null?l.lo.toFixed(0)+'–'+l.hi.toFixed(0):'')+'</em></div></div>';
+  }).join('');
+
+  var rules=ctx.rules.map(function(r){
+    var ico=r.lv==='bad'?'✕':r.lv==='warn'?'!':'✓';
+    return '<div class="mon-rule '+r.lv+'"><i>'+ico+'</i><div><b>'+esc(r.t)+'</b><small>'+esc(r.d)+'</small></div></div>';
+  }).join('');
+
+  var fatigue='<div class="mon-card"><h4>疲 劳</h4>'
+    +'<div class="mon-kv"><span>负荷陡增指数</span><b class="'+(ctx.spike!==null&&ctx.spike>MON.thr.spike?'warn':'')+'">'+(ctx.spike===null?'—':ctx.spike.toFixed(2)+'×')+'</b></div>'
+    +'<div class="mon-kv"><span>平均 RPE</span><b class="'+(ctx.rpeAvg!==null&&ctx.rpeAvg>=8.5?'warn':'')+'">'+MON.limit(ctx.rpeAvg)+'</b></div>'
+    +'<div class="mon-kv"><span>高强度日（RPE≥9）</span><b class="'+(ctx.hiRpe>=3?'warn':'')+'">'+ctx.hiRpe+' / '+ctx.n+'</b></div>'
+    +'<div class="mon-kv"><span>计划完成率</span><b class="'+(ctx.comp<MON.thr.completion?'warn':'')+'">'+Math.round(ctx.comp*100)+'%</b></div>'
+    +'</div>';
+  var progress='<div class="mon-card"><h4>渐进超负荷</h4>'
+    +'<div class="mon-kv"><span>近期容量</span><b class="'+(ctx.volNow>=ctx.volBase?'up':'down')+'">'+(ctx.volBase?monPct(ctx.volNow/ctx.volBase-1):'—')+'</b></div>'
+    +'<div class="mon-kv"><span>高强度组占比</span><b class="'+(ctx.hardRate!==null&&ctx.hardPrevRate!==null&&ctx.hardRate<ctx.hardPrevRate?'down':'')+'">'+(ctx.hardRate===null?'—':Math.round(ctx.hardRate*100)+'%')+'</b></div>'
+    +'<div class="mon-kv"><span>RPE 漂移</span><b class="'+(ctx.drift.length?'warn':'')+'">'+(ctx.drift.length?ctx.drift.length+' 处':'无')+'</b></div>'
+    +'<div class="mon-kv"><span>趋势判定</span><b>'+(ctx.rules.some(function(r){return r.code==='PLATEAU'||r.code==='E1RM_DOWN'})?'需干预':'正常推进')+'</b></div>'
+    +'</div>';
+  var predAdv=ctx.lifts.filter(function(l){return l.n&&l.pred!==null});
+  var bestAdv=predAdv.slice().sort(function(a,b){return (b.slope||0)-(a.slope||0)})[0];
+  var boosting=!!(bestAdv&&bestAdv.slope!==null&&bestAdv.slope>0.05);
+  var pred='<div class="mon-card"><h4>预测极限</h4>'
+    +'<div class="mon-kv"><span>预测窗口</span><b>4 周</b></div>'
+    +'<div class="mon-kv"><span>最快进步项</span><b class="'+(boosting?'up':'')+'">'+(boosting?bestAdv.lift:'暂无')+'</b></div>'
+    +'<div class="mon-kv"><span>每次增幅</span><b>'+(boosting?(bestAdv.slope>=0?'+':'')+bestAdv.slope.toFixed(2)+' kg':'—')+'</b></div>'
+    +'<div class="mon-kv"><span>合计预测变化</span><b class="'+(predAdv.length&&predAdv.reduce(function(s,l){return s+(l.pred-l.last)},0)>=0?'up':'down')+'">'+(predAdv.length?monPct(predAdv.reduce(function(s,l){return s+(l.pred-l.last)},0)/predAdv.reduce(function(s,l){return s+l.last},0)):'—')+'</b></div>'
+    +'</div>';
+
+  return '<section class="panel mon"><div class="mon-head"><div>'
+    +'<div class="mon-status"><span class="mon-light '+lv+'"></span><span class="eyebrow" style="margin:0">MONITOR</span></div>'
+    +'<h2 class="mon-title">'+lvTxt+'</h2>'
+    +'<p class="mon-sub">基线：最近 '+ctx.n+' 次训练 · '+(function(){var k=ctx.rules.filter(function(r){return r.lv!=='ok'}).length;return k?k+' 条警戒':'无警戒'})()+' · 全部在本地计算，不上传</p>'
+    +'</div><button onclick="copyMonBrief()">复制监测简报</button></div>'
+    +'<div class="mon-grid">'+fatigue+progress+pred+'</div>'
+    +'<div class="mon-rules">'+rules+'</div>'
+    +(liftRows?'<div class="mon-lifts"><div class="mon-lift" style="color:var(--muted);font-size:10.5px;letter-spacing:1px;border-bottom:1px solid var(--line)"><div>主项</div><div>最近 e1RM</div><div>状态 / 斜率</div><div class="mon-pred">4 周预测</div></div>'+liftRows+'</div>':'')
+    +'<p class="mon-sub" style="margin-top:12px">负荷陡增指数 = 最近 3 次平均容量 ÷ 之前 5 次平均容量；e1RM 用 Epley + RIR 估算；预测为线性外推后按 0.6 折减，区间随拟合误差放大。</p>'
+    +'</section>';
+}
+
+function monBrief(ctx){
+  if(!ctx)return '';
+  var lv={g:'正常',y:'需要关注',r:'优先恢复'}[ctx.level];
+  var L=[];
+  L.push('## 监测结论（页面内置规则引擎）');
+  L.push('- 综合状态：'+lv+'（基线：最近 '+ctx.n+' 次训练）');
+  L.push('- 负荷陡增指数：'+(ctx.spike===null?'—':ctx.spike.toFixed(2)+'×（警戒 >1.30）'));
+  L.push('- 计划完成率：'+Math.round(ctx.comp*100)+'%');
+  L.push('- 平均 RPE：'+(ctx.rpeAvg===null?'—':ctx.rpeAvg.toFixed(1)));
+  L.push('- 高强度组占比：'+(ctx.hardRate===null?'—':Math.round(ctx.hardRate*100)+'%')+(ctx.hardPrevRate!==null?'（上一窗口 '+Math.round(ctx.hardPrevRate*100)+'%）':''));
+  if(ctx.drift.length)L.push('- RPE 漂移：'+ctx.drift.slice(0,3).map(function(x){return x.lift+' '+x.w+'kg×'+x.reps+' RPE '+x.from.toFixed(1)+'→'+Number(x.to).toFixed(1)}).join('；'));
+  L.push('');
+  L.push('### 各主项 e1RM 与 4 周预测');
+  L.push('| 主项 | 最近 | 峰值 | 斜率(kg/次) | 4 周预测 | 区间 | 状态 |');
+  L.push('|---|---:|---:|---:|---:|---|---|');
+  ctx.lifts.filter(function(l){return l.n}).forEach(function(l){
+    var st={p:'进步',s:'停滞',r:'回落'}[l.state]||'—';
+    L.push('| '+l.lift+' | '+l.last.toFixed(1)+' | '+l.best.toFixed(1)+' | '+(l.slope===null?'—':l.slope.toFixed(2))+' | '+(l.pred===null?'—':l.pred.toFixed(1))+' | '+(l.lo===null?'—':l.lo.toFixed(0)+'–'+l.hi.toFixed(0))+' | '+st+' |');
+  });
+  L.push('');
+  L.push('### 命中规则');
+  ctx.rules.forEach(function(r){L.push('- ['+(r.lv==='bad'?'红':r.lv==='warn'?'黄':'绿')+'] '+r.t+'：'+r.d)});
+  return L.join('\n');
+}
+
+function copyMonBrief(){
+  var ctx=monBuild(anaScope==='all'?anaAllSessions():anaCurrentSessions());
+  var t=monBrief(ctx);
+  if(!t){toast('还没有足够的训练记录');return}
+  var done=function(){toast('监测简报已复制')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(function(){fallbackCopy(t,done)});
+  else fallbackCopy(t,done);
 }
 
 /* ===== 直连分析（可选，走自建代理） ===== */
