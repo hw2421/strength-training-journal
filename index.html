@@ -406,7 +406,19 @@ body.in-plan .home-bar{display:flex;align-items:center;gap:12px;padding:10px 5%;
   .nw-why{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:8px}
   .nw-foot{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
   .nw-empty{font-size:13px;color:var(--muted);line-height:1.7}
-  @media(max-width:640px){.nw-num .to{font-size:21px}.nw-grid{grid-template-columns:1fr}}
+  .nw-summary{border:1px solid #46572f;background:rgba(213,250,117,.06);border-radius:9px;padding:10px 12px;font-size:12.5px;color:#d9e6cf;line-height:1.65;margin-top:10px}
+  .nw-summary b{color:var(--lime)}
+  .nw-strat{font-size:10.5px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .nw-strat.push{color:var(--lime);border-color:#5e7436}
+  .nw-strat.plateau{color:#e6a469;border-color:#726038}
+  .nw-strat.reset{color:#e2897a;border-color:#7a4038}
+  .nw-strat.build,.nw-strat.deload{color:#9fc7d6;border-color:#3d5a66}
+  .nw-goal{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+  .nw-goal b{color:#fff;font-size:15px}
+  .nw-step{font-size:11.5px;color:#c8d6c0;line-height:1.6;margin-top:6px}
+  .ana-planpick{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+  .ana-planpick select{background:#141914;color:#e6efe0;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;max-width:230px}
+  @media(max-width:640px){.nw-num .to{font-size:21px}.nw-grid{grid-template-columns:1fr}.ana-planpick select{max-width:150px}}
   /* ===== 监测面板 ===== */
   .mon{border-color:#3d4d34;background:linear-gradient(160deg,#17201a,#141916 60%)}
   .mon-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -1101,6 +1113,12 @@ document.addEventListener('keydown',e=>{
 /* ================= 训练分析模块 v1 ================= */
 let anaScope='current';
 let aiCfg={range:'recent10',focus:['strength','fatigue'],model:'deep'};
+function anaPlansWithRecords(){
+  var ids={};
+  Object.keys(db.setLogs||{}).forEach(function(k){if(k.indexOf('|')>0)ids[k.split('|')[0]]=1});
+  Object.keys(db.notes||{}).forEach(function(k){if(k.indexOf('|')>0)ids[k.split('|')[0]]=1});
+  return PLANS.filter(function(x){return ids[x.id]});
+}
 
 function anaSum(a){return a.reduce(function(x,y){return x+(Number(y)||0)},0)}
 
@@ -1246,12 +1264,22 @@ function setAnaScope(s){
   $('app').innerHTML='<div class="ana-empty" style="padding:90px 20px">正在汇总训练记录…</div>';
   setTimeout(function(){showAnalysis()},40);
 }
+function setAnaPlan(id){
+  anaPlanId=id;
+  var pl=PLANS.find(function(x){return x.id===id});
+  if(pl){p=pl;e=engine(p.b);days=sessions(p)}
+  anaScope='current';
+  $('app').innerHTML='<div class="ana-empty" style="padding:90px 20px">正在汇总训练记录…</div>';
+  setTimeout(function(){showAnalysis()},40);
+}
 
 function analysisEntry(){
   return '<section class="panel accent-cyan"><div class="toolbar" style="margin:0"><div><div class="eyebrow">TRAINING ANALYSIS</div><h2>训练分析</h2><p class="muted" style="margin:4px 0 0">汇总每次训练的重量、容量、RPE 与时长，先给本地结论，再生成 AI 深度分析请求。</p></div><button class="primary" onclick="showAnalysis()">进入分析 →</button></div></section>';
 }
 
+var anaPlanId=null; /* null=跟随当前 p；否则=指定要分析的计划 id */
 function showAnalysis(){
+  if(anaPlanId){var ap=PLANS.find(function(x){return x.id===anaPlanId});if(ap&&(!p||p.id!==ap.id)){p=ap;e=engine(p.b);days=sessions(p)}}
   if(!p&&db.last){var lastPlan=PLANS.find(function(x){return x.id===db.last});if(lastPlan){p=lastPlan;e=engine(p.b);days=sessions(p)}}
   if(!p){$('app').innerHTML='<div class="ana-empty">还没有选择计划。先回首页选择计划并填写训练记录，再回来分析。<br><br><button onclick="goHome()">返回主页</button></div>';return}
   document.body.classList.add('in-plan');
@@ -1286,10 +1314,14 @@ function showAnalysis(){
   var rpeSec='<section class="panel"><h3>RPE 分布</h3>'+(m.rpes.length?'<div class="ana-bars">'+anaRpeBars(m.rpes)+'</div>':'<p class="muted">还没有填写 RPE。填写后这里会显示强度分布。</p>')+'</section>';
   var monSec=monRender(mon);
   var nwSec=nwRender(anaScope==='current'?nwBuild(mon):null);
-  var cta='<div class="ai-cta"><div><h3>内置监测已给出结论</h3><p>状态灯、规则命中、4 周预测和下周主项重量建议都在本地算出，不联网。需要更深的解读与个性化调整时，再把这份结构化简报交给模型。</p></div><button class="primary" onclick="openAIPanel()">交给模型深度分析 →</button></div>';
+  var cta='<div class="ai-cta"><div><h3>内置监测已给出结论</h3><p>状态灯、规则命中、4 周预测和下阶段提升方案都在本地算出，不联网。需要更深的解读与个性化调整时，再把这份结构化简报交给模型。</p></div><button class="primary" onclick="openAIPanel()">交给模型深度分析 →</button></div>';
   var body=active.length?(hero+monSec+nwSec+chartSec+mainTable+rpeSec+cta):('<div class="ana-empty">还没有已完成的训练组。<br>先在训练日填写实际重量和次数，再回来分析。</div>'+cta);
+  var recPlans=anaPlansWithRecords();
+  var pick='<label class="ana-planpick">分析计划 <select onchange="setAnaPlan(this.value)">'
+    +recPlans.map(function(x){return '<option value="'+x.id+'"'+(x.id===p.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')
+    +'</select></label>';
   $('app').innerHTML='<div class="toolbar"><div><div class="eyebrow eb-teal">TRAINING ANALYSIS</div><h2>训练分析</h2></div><nav><button onclick="renderPlan()">← 训练日历</button><button onclick="setAnaScope(\''+(anaScope==='current'?'all':'current')+'\')">'+(anaScope==='current'?'查看全部记录':'只看当前计划')+'</button></nav></div>'
-    +'<div class="ana-scope"><button class="'+(anaScope==='current'?'on':'')+'" onclick="setAnaScope(\'current\')">当前计划</button><button class="'+(anaScope==='all'?'on':'')+'" onclick="setAnaScope(\'all\')">全部记录</button><span class="muted" style="font-size:12px">'+(anaScope==='current'?esc(p.name):'所有已记录计划')+'</span></div>'
+    +'<div class="ana-scope">'+pick+'<button class="'+(anaScope==='current'?'on':'')+'" onclick="setAnaScope(\'current\')">当前计划</button><button class="'+(anaScope==='all'?'on':'')+'" onclick="setAnaScope(\'all\')">全部记录</button></div>'
     +body+'<dialog id="aiPanel"></dialog>';
 }
 
@@ -1665,7 +1697,7 @@ function nwWeekLabels(){
 function nwBuild(mon){
   if(!mon||!days.length)return {empty:'当前计划还没有可对照的训练日。'};
   var act=anaCurrentSessions().filter(function(x){return x.sets.length});
-  if(!act.length)return {empty:'还没有已完成的训练组。先记录几次训练，再回来查看下周建议。'};
+  if(!act.length)return {empty:'还没有已完成的训练组。先记录几次训练，再回来查看提升方案。'};
   var cur=act[act.length-1].d.w;
   var labels=nwWeekLabels(),ix=labels.indexOf(cur);
   if(ix<0||ix>=labels.length-1)return {empty:'当前已是计划最后一周（'+cur+'），没有下一周的计划重量可对照。'};
@@ -1688,7 +1720,8 @@ function nwBuild(mon){
       if(!prev||(cand.w!==null&&(prev.w===null||cand.w>prev.w)))byLift[l]=cand;
     });
   });
-  var items=[];
+  var fatigueY=mon.level==='y',fatigueR=mon.level==='r';
+  var items=[],cand=[];
   LIFTS.forEach(function(l){
     var c=byLift[l];if(!c)return;
     var base=c.w,src='计划表最大计划组',fromRpe=false;
@@ -1704,56 +1737,118 @@ function nwBuild(mon){
       items.push({lift:l,none:true,src:c.rpe!==null?'计划为自主选重（RPE '+c.rpe+'）且无历史 e1RM':'计划未给出数值重量'});
       return;
     }
-    var adj=0,why=[],state='n';
-    if(deload){adj=0;why.push('下周为减载周，按计划执行')}
-    else{
-      var ml=mon.lifts.filter(function(x){return x.lift===l})[0];
-      state=ml&&ml.n>=4?ml.state:'n';
-      if(state==='p'){adj+=0.025;why.push('e1RM 稳步上升，+2.5%')}
-      else if(state==='r'){adj-=0.05;why.push('e1RM 回落，−5%')}
-      else if(state==='s'){why.push('e1RM 停滞，维持计划')}
-      else{why.push('样本不足，维持计划')}
-      if(mon.level==='r'){adj-=0.05;why.push('综合状态优先恢复，−5%')}
-      else if(mon.level==='y'){adj-=0.025;why.push('需要关注，−2.5%')}
-      if(mon.spike!==null&&mon.spike>MON.thr.spike){adj-=0.025;why.push('负荷陡增，−2.5%')}
-      if(mon.drift.some(function(x){return x.lift===l})){adj-=0.025;why.push('同重量 RPE 上升，−2.5%')}
-      if(mon.comp<MON.thr.completion&&mon.comp>=0.5){adj-=0.025;why.push('完成率偏低，−2.5%')}
-      adj=Math.max(NW.maxDown,Math.min(NW.maxUp,adj));
+    var ml=mon.lifts.filter(function(x){return x.lift===l})[0]||{n:0,state:'n',last:null,best:null,pred:null,slope:null};
+    var state=ml.n>=4?ml.state:'n';
+    var drift=mon.drift.some(function(x){return x.lift===l});
+    var adj=0,why=[],strategy='build',steps=[],goal=null;
+
+    /* —— 目标：4 周 e1RM —— */
+    if(ml.pred!==null&&ml.last!==null){
+      goal=Math.max(ml.pred,ml.last);
+      if(goal<ml.best)goal=ml.best;
     }
+
+    if(deload){
+      strategy='deload';adj=0;why.push('下周为减载周，先按计划降量，为下一波推进蓄力');
+      steps.push('完成减载周，RPE 压在 6～7，不追重量');
+      steps.push('减载后回到本阶段重量，再按下面的策略推进');
+    }
+    else if(state==='n'){
+      strategy='build';adj=0;why.push('该主项记录不足 4 次，先按计划打基线');
+      steps.push('按计划重量完成，每组如实填 RPE');
+      steps.push('攒够 4 次后这里会给出精准的加重节奏');
+    }
+    else if(state==='r'||(fatigueR&&drift)){
+      strategy='reset';adj=-0.075;
+      why.push(state==='r'?'e1RM 自峰值回落 '+Math.round((1-ml.last/ml.best)*100)+'%，需要一次小降载反弹':'疲劳优先 + 同重量 RPE 上升，先卸压');
+      steps.push('本周重量降到建议值，RPE 控制在 7～8');
+      steps.push('若 RPE 回落、动作速度恢复，下两周每次 +2.5kg 爬回原重量');
+      steps.push('回到原重量后按「稳步加重」继续，不急于一次冲峰值');
+      if(goal!==null&&ml.last!==null)goal=Math.max(ml.best*0.98,ml.last);
+    }
+    else if(state==='s'||drift){
+      strategy='plateau';adj=0;
+      why.push(drift?'同重量 RPE 上升、成绩卡住，属于平台期':'e1RM 连续走平，需要改变刺激而非单纯加重');
+      steps.push('保持本周重量，先做「加次数」：目标组比计划多做 1～2 次');
+      steps.push('或加 1 组同重量（不改变单组强度，增加容量）');
+      steps.push('连续两次完成后，再把重量 +2.5kg 突破平台');
+      if(fatigueY)why.push('当前疲劳需关注，暂不加重量，优先保证完成质量');
+    }
+    else{
+      /* state === 'p'：稳步进步 */
+      strategy='push';adj=fatigueY?0.015:0.03;
+      why.push('e1RM 呈稳定上升，趋势 '+(ml.slope!==null&&ml.slope>0?'+':'')+(ml.slope!==null?ml.slope.toFixed(2):'—')+' kg/次');
+      var rawInc=base*(1+adj);
+      var incStep=Math.max(NW.minKg,Math.round(rawInc/NW.step)*NW.step)-base;
+      steps.push(incStep>0?('本周重量 +'+incStep.toFixed(1)+'kg 到 '+Math.max(NW.minKg,Math.round(rawInc/NW.step)*NW.step).toFixed(1)+'kg，保持目标次数'):('本周维持 '+base.toFixed(1)+'kg，先把当前重量坐稳，下周再 +2.5kg'));
+      if(goal!==null&&ml.last!==null&&goal>ml.last*1.005)steps.push('按此节奏，4 周后 e1RM 有望到 '+goal.toFixed(0)+'kg 左右');
+      else steps.push('先把当前 e1RM 坐稳，再逐周小幅上探，不急于冲峰值');
+      steps.push('RPE 维持在 8～9，留 1～2 次余力，不每组冲力竭');
+      if(fatigueY)why.push('疲劳需关注，加重幅度减半');
+    }
+    adj=Math.max(NW.maxDown,Math.min(NW.maxUp,adj));
     var sug=Math.max(NW.minKg,Math.round(base*(1+adj)/NW.step)*NW.step);
-    items.push({lift:l,base:base,sug:sug,adj:adj,why:why,src:src,fromRpe:fromRpe,reps:c.reps,label:c.label,state:state});
+    if(strategy==='plateau'||strategy==='deload')sug=Math.max(NW.minKg,Math.round(base/NW.step)*NW.step);
+    var shownPct=base>0?(sug-base)/base:0; /* 按取整后的真实变化展示，避免出现「标 +1.5% 但重量没变」 */
+    var item={lift:l,base:base,sug:sug,adj:adj,shownPct:shownPct,why:why,src:src,fromRpe:fromRpe,reps:c.reps,label:c.label,state:state,strategy:strategy,steps:steps,goal:goal};
+    items.push(item);
+    if(strategy==='push'&&goal!==null&&ml.last!==null&&goal>ml.last)cand.push({lift:l,gain:goal-ml.last});
   });
-  return {week:next,cur:cur,deload:deload,items:items,plan:p.name};
+
+  /* 总纲：优先推进谁 */
+  var focus=null,summary='';
+  if(!deload&&cand.length){
+    cand.sort(function(a,b){return b.gain-a.gain});
+    focus=cand[0].lift;
+    summary='本周以「'+focus+'」为优先推进项——它的增长空间最大。其余主项按各自策略执行，疲劳信号灯决定加重还是保守。';
+  }else if(deload){
+    summary='下周为减载周，全项先降量恢复。下阶段真正的提升从减载之后开始，届时按各主项策略重新推进。';
+  }else{
+    summary='按各主项策略执行：有趋势的稳步加重、卡住的做加次数/加组破平台、回落的先小降载再爬升。每处调整都写到具体重量。';
+  }
+  return {week:next,cur:cur,deload:deload,items:items,plan:p.name,summary:summary,focus:focus,level:mon.level};
 }
 function nwRender(c){
   if(!c)return '';
-  if(c.empty)return '<section class="panel nw"><div class="nw-head"><div><div class="eyebrow eb-teal">NEXT WEEK · 下周安排</div><h3>下周主项重量建议</h3></div></div><p class="nw-empty">'+esc(c.empty)+'</p></section>';
-  var sc={p:'p',s:'s',r:'r',n:''};
-  var stt={p:'进步',s:'停滞',r:'回落',n:'数据不足'};
+  if(c.empty)return '<section class="panel nw"><div class="nw-head"><div><div class="eyebrow eb-teal">NEXT PHASE · 下阶段方案</div><h3>下阶段提升方案</h3></div></div><p class="nw-empty">'+esc(c.empty)+'</p></section>';
+  var ST={push:'稳步加重',plateau:'破平台',reset:'降载反弹',build:'打基线',deload:'减载周'};
   var cards=c.items.map(function(x){
     var col=COLORS[LIFTS.indexOf(x.lift)];
     if(x.none)return '<div class="nw-item"><div class="nw-top"><span class="nw-lift" style="color:'+col+'">'+x.lift+'</span><span class="nw-state">无数据</span></div><div class="nw-why">'+esc(x.src)+'，无法给出具体重量。</div></div>';
-    var pct=Math.round(x.adj*1000)/10,cls=pct>0?'up':(pct<0?'down':'flat'),ptxt=(pct>0?'+':'')+pct+'%';
-    return '<div class="nw-item"><div class="nw-top"><span class="nw-lift" style="color:'+col+'">'+x.lift+'</span><span class="nw-state '+sc[x.state]+'">'+(stt[x.state]||'—')+'</span></div>'
+    var pct=Math.round((x.shownPct===undefined?x.adj:x.shownPct)*1000)/10,cls=pct>0?'up':(pct<0?'down':'flat'),ptxt=pct===0?'维持':((pct>0?'+':'')+pct+'%');
+    var goalLine=x.goal!==null?'<div class="nw-goal">4 周目标 e1RM <b>'+x.goal.toFixed(0)+'</b> kg</div>':'';
+    var steps=x.steps.map(function(t){return '<div>· '+esc(t)+'</div>'}).join('');
+    return '<div class="nw-item"><div class="nw-top"><span class="nw-lift" style="color:'+col+'">'+x.lift+'</span><span class="nw-strat '+x.strategy+'">'+(ST[x.strategy]||x.strategy)+'</span></div>'
       +'<div class="nw-num"><span class="from">'+x.base.toFixed(1)+'</span><span class="to">'+x.sug.toFixed(1)+'</span><span>kg</span><span class="pct '+cls+'">'+ptxt+'</span></div>'
       +'<div class="nw-why">'+x.why.map(function(w){return '<span>'+esc(w)+'</span>'}).join(' · ')+'</div>'
+      +goalLine
+      +'<div class="nw-step">'+steps+'</div>'
       +'<div class="nw-foot" style="border:0;margin-top:6px;padding-top:0">'+esc(x.src)+(x.reps?' · 目标 '+x.reps+' 次':'')+' · '+esc(x.label)+'</div></div>';
   }).join('');
-  return '<section class="panel nw"><div class="nw-head"><div><div class="eyebrow eb-teal">NEXT WEEK · 下周安排</div><h3>下周主项重量建议</h3><div class="nw-week">'+esc(c.cur)+' → '+esc(c.week)+' · '+esc(c.plan||'')+'</div></div><button onclick="copyNextWeek()">复制下周建议</button></div>'
+  var summary=c.summary?'<div class="nw-summary">'+esc(c.summary)+(c.focus?' <b>优先：'+esc(c.focus)+'</b>':'')+'</div>':'';
+  return '<section class="panel nw"><div class="nw-head"><div><div class="eyebrow eb-teal">NEXT PHASE · 下阶段方案</div><h3>下阶段提升方案</h3><div class="nw-week">'+esc(c.cur)+' → '+esc(c.week)+' · '+esc(c.plan||'')+'</div></div><button onclick="copyNextWeek()">复制提升方案</button></div>'
+    +summary
     +'<div class="nw-grid">'+cards+'</div>'
-    +'<div class="nw-foot">基准取计划表下周该主项的最大计划组；RPE 自主选重且无数值时用当前 e1RM 按目标 RPE 反推。规则：进步 +2.5% / 回落 −5%，再叠加恢复状态、负荷陡增、RPE 漂移与完成率修正，总幅度限 −15%～+5%，按 2.5kg 取整。仅作参考，不改写计划表，也不写入训练记录'+(c.deload?'；下周为减载周，按计划执行。':'。')+'</div></section>';
+    +'<div class="nw-foot">每个主项按「趋势 + 疲劳」给出提升策略：稳步加重 / 破平台（加次数或加组）/ 降载反弹 / 打基线，并落到下周具体重量与 4 周 e1RM 目标。幅度限 −15%～+5%、按 2.5kg 取整。仅作参考，不改写计划表，也不写入训练记录。</div></section>';
 }
 function nwBrief(c){
   if(!c||c.empty)return '';
+  var ST={push:'稳步加重',plateau:'破平台',reset:'降载反弹',build:'打基线',deload:'减载周'};
   var L=[];
-  L.push('### 下周主项重量建议');
-  L.push('- 下一周：'+c.week+'（'+c.plan+'）'+(c.deload?'，减载周按计划执行':''));
-  L.push('| 主项 | 计划基准 | 建议 | 调整 | 依据 |');
-  L.push('|---|---:|---:|---:|---|');
+  L.push('### 下阶段提升方案');
+  L.push('- 分析计划：'+c.plan+' · 下一周：'+c.week+(c.deload?'（减载周）':''));
+  if(c.summary)L.push('- 总纲：'+c.summary);
+  L.push('| 主项 | 策略 | 当前 | 下周建议 | 调整 | 4周目标e1RM |');
+  L.push('|---|---|---:|---:|---:|---:|');
   c.items.forEach(function(x){
-    if(x.none){L.push('| '+x.lift+' | — | — | — | '+x.src+' |');return}
-    var pct=Math.round(x.adj*1000)/10;
-    L.push('| '+x.lift+' | '+x.base.toFixed(1)+'kg | '+x.sug.toFixed(1)+'kg | '+((pct>0?'+':'')+pct)+'% | '+x.why.join('；')+'（'+x.src+'） |');
+    if(x.none){L.push('| '+x.lift+' | — | — | — | — | '+x.src+' |');return}
+    var pct=Math.round((x.shownPct===undefined?x.adj:x.shownPct)*1000)/10;
+    L.push('| '+x.lift+' | '+(ST[x.strategy]||x.strategy)+' | '+x.base.toFixed(1)+'kg | '+x.sug.toFixed(1)+'kg | '+((pct>0?'+':'')+pct)+'% | '+(x.goal!==null?x.goal.toFixed(0)+'kg':'—')+' |');
+  });
+  L.push('');
+  c.items.forEach(function(x){
+    if(x.none||!x.steps||!x.steps.length)return;
+    L.push('- '+x.lift+'（'+(ST[x.strategy]||x.strategy)+'）：'+x.why.join('；')+'。执行：'+x.steps.join('；')+'。');
   });
   return L.join('\n');
 }
@@ -1761,8 +1856,8 @@ function copyNextWeek(){
   var c=nwBuild(monBuild(anaCurrentSessions()));
   var t=nwBrief(c);
   if(!t){toast('还没有足够的训练记录');return}
-  var full='# 下周主项重量建议\n\n'+t+'\n\n> 由页面内置规则引擎在本地算出，仅供参考，不改写计划表。';
-  var done=function(){toast('下周建议已复制')};
+  var full='# 下阶段提升方案\n\n'+t+'\n\n> 由页面内置规则引擎在本地算出，仅供参考，不改写计划表。';
+  var done=function(){toast('提升方案已复制')};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(full).then(done).catch(function(){fallbackCopy(full,done)});
   else fallbackCopy(full,done);
 }
