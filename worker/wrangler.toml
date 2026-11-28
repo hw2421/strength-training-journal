@@ -1,0 +1,11 @@
+name = "lift-coach-proxy"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# 不要把密钥写在这里。用下面两条命令设置（或到 Dashboard 的 Variables and Secrets 里加）：
+#   npx wrangler secret put APP_TOKEN
+#   npx wrangler secret put AI_API_KEY
+# 其余非密钥配置也可以放在 Dashboard 里，作为 Plaintext 变量：
+#   AI_BASE_URL = "https://api.deepseek.com/v1"
+#   MODEL_FAST  = "deepseek-chat"
+#   MODEL_DEEP  = "deepseek-reasoner"
