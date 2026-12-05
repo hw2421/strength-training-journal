@@ -1,0 +1,1091 @@
+<!DOCTYPE html><html lang="zh-CN">
+<meta charset="utf-8"><meta content="width=device-width,initial-scale=1" name="viewport"><title>APEX AI 4.0</title><style>*{box-sizing:border-box}body{margin:0;background:#0b1018;color:#e7edf5;font:15px/1.6 "Microsoft YaHei","微软雅黑",system-ui,sans-serif}header,main{max-width:1100px;margin:auto;padding:22px}header{border-bottom:1px solid #293342}h1{font-size:38px;letter-spacing:5px;margin:0;color:#e5c58b}h2{font-size:23px}small,.muted{color:#a0afc2}nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}button,input,select,textarea{font:inherit;color:inherit;background:#192332;border:1px solid #36465b;border-radius:8px;padding:9px}button{cursor:pointer}button:hover,.active{background:#b99a62;color:#10151c}section,.card{background:#131c28;border:1px solid #293749;border-radius:16px;padding:20px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.big{font-size:34px;color:#e5c58b;font-weight:700}label{display:block;margin:8px 0}input[type=number]{width:95px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #293749}th{color:#a0afc2}.scroll{overflow:auto}progress{width:100%;accent-color:#d7b477} .warn{color:#ffb26b}.good{color:#75d6b0}textarea{width:100%} .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center} @media(max-width:600px){header,main{padding:12px}section{padding:12px}td,th{padding:6px}input[type=number]{width:75px}}
+body{background:#0a0d13;padding-bottom:90px}header{padding:22px 20px 12px;border:0}header h1{font-size:30px;letter-spacing:3px}header>small{font-size:10px;letter-spacing:2px}main{padding-top:4px}nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#101722f5;backdrop-filter:blur(16px);border-top:1px solid #334052;display:flex;justify-content:center;margin:0;padding:8px 8px max(8px,env(safe-area-inset-bottom));gap:4px}nav button{flex:1;max-width:150px;background:transparent;border:0;font-size:12px;color:#a0afc2;display:grid;justify-items:center;gap:2px}nav button span{font-size:23px;line-height:1.1}nav button.active{color:#f0cb86;background:#26251f}section,.card{background:linear-gradient(145deg,#172130,#111923);border-color:#293647;box-shadow:0 8px 24px #0002}h2,h3{margin-top:0}h3{font-size:18px}.hero{padding:28px;border:1px solid #645335;border-radius:22px;background:radial-gradient(ellipse at top right,#51412a 0,transparent 65%),#171e29;margin:10px 0 20px}.hero h2{font-size:clamp(24px,5vw,38px);margin:8px 0;color:#f4d59b}.hero small{letter-spacing:2px;color:#d8b879}.primary{background:#e5c58b;color:#111820;font-weight:700;border-color:#e5c58b}details{padding:18px;background:#131c28;border-radius:14px}summary{cursor:pointer;color:#e5c58b}input,textarea{max-width:100%} @media(max-width:600px){.hero{padding:20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid section,.grid .card{padding:12px;overflow-wrap:anywhere}.big{font-size:27px}main{padding:12px}button{min-height:40px}nav button{min-height:48px}}
+
+input[type=number]{width:85px} .stop{color:#ff9a9a} nav button{max-width:180px} td input{width:72px!important}
+@media(max-width:600px){body{padding-bottom:110px}nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}nav button{max-width:none;min-height:44px;font-size:13px;padding:4px}input,select,textarea{font-size:16px;min-height:44px}button{min-height:44px}main,section,.card{min-width:0} .scroll{max-width:100%;overscroll-behavior-x:contain} .trainingCards{display:grid;gap:10px}.trainingCards label{display:inline-grid;gap:3px;margin:4px}.trainingCards input[type=number]{width:82px}.trainingCards .card{margin:0}.hero{padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}} .stage{border-left:4px solid #e5c58b} .trainingCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px} .trainingCards label{display:inline-grid;margin:5px} .trainingCards input{max-width:85px}
+
+/* V3.4 手机版 */
+@media(max-width:760px){nav{position:fixed;bottom:0;left:0;right:0;z-index:99;background:#0b1018;border-top:1px solid #293342;margin:0;padding:6px 3px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}nav button{padding:10px 0;font-size:12px;white-space:nowrap;min-width:0}main{padding:10px 10px 96px}header{padding:14px 12px 10px}header h1{font-size:26px;letter-spacing:3px}section{padding:12px;margin:8px 0}h2{font-size:18px;margin:6px 0}h3{font-size:15px;margin:8px 0 4px}input,select,button,textarea{font-size:16px}input[type=number]{width:64px;padding:8px 4px}textarea{min-height:44px}table td,table th{padding:6px}.big{font-size:26px}}
+.ghead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;background:#192332;border:1px solid #36465b;border-radius:8px;padding:8px 10px;margin:10px 0 4px;flex-wrap:wrap}
+.setrow{display:flex;gap:8px;align-items:center;padding:4px 2px;border-bottom:1px solid #1c2735}
+.setrow input[type=number]{width:62px;text-align:center;padding:8px 4px}
+.setrow .e1{min-width:58px;text-align:right;color:#e5c58b;font-weight:600}
+.qs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.qs button{padding:8px 12px}
+.mini{display:inline-flex;gap:4px;align-items:center;margin:4px 8px 4px 0;font-size:13px;color:#a0afc2}
+.mini input{width:52px;padding:6px 4px}
+
+/* V3.5 训练参照版 */
+:root{--lime:#c8f560;--ink:#0d0d0f;--panel:#141518;--line:#27292e}
+body{background:var(--ink)}
+.topline{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.topline .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.topline h2{font-size:17px;margin:0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topline .qs{margin:8px 0 0}
+.excard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.exhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.exhead small{color:var(--lime);font-size:11px;letter-spacing:1px}
+.exhead h3{font-size:20px;color:#fff;margin:2px 0 0}
+.restbox{text-align:right}
+.restbox small{display:block;color:#9aa0a6;font-size:11px}
+.restbox>b{font-size:30px;line-height:1.1;color:var(--lime);letter-spacing:1px;font-variant-numeric:tabular-nums}
+.restctl{display:flex;gap:4px;justify-content:flex-end;margin-top:3px;flex-wrap:wrap}
+.restctl select,.restctl button{padding:4px 8px;font-size:12px;border:1px solid #333;border-radius:6px;background:#1d1f23;color:#ddd}
+.restctl button:first-of-type{background:var(--lime);color:#111;border-color:var(--lime);font-weight:700}
+.loadstat{margin:10px 0 4px;padding:8px 0;border-top:1px solid var(--line);color:#9aa0a6;font-size:12px}
+.loadstat b{color:var(--lime)}
+.wtier{margin:8px 0}
+.wtitle{display:flex;justify-content:space-between;align-items:baseline;color:#9aa0a6;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.wtitle b{color:var(--lime);font-size:15px}
+.logthead,.logrow{display:grid;grid-template-columns:2fr 1.15fr 1fr 1fr .8fr;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid #1e2024}
+.logthead{color:#9aa0a6;font-size:11px}
+.logrow{font-size:14px;color:#fff}
+.logrow .lgname{font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logrow .lgname .st{color:var(--lime);font-size:11px}
+.logrow .lgname input[type=checkbox]{accent-color:var(--lime);width:15px;height:15px;vertical-align:middle;margin-right:4px}
+.logrow input[type=number]{width:100%;padding:10px 4px;text-align:center;font-size:16px;background:#1d1f23;border:1px solid #333;border-radius:6px;color:#fff}
+.finishbar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0 20px}
+details.fold{margin:6px 0 0}details.fold summary{color:#9aa0a6;font-size:12px;cursor:pointer}
+@media(max-width:440px){.logthead,.logrow{grid-template-columns:1.9fr 1.1fr .95fr .95fr .75fr;gap:3px}.logrow .lgname{font-size:11px}.restbox>b{font-size:24px}}
+
+/* V3.7 顶端导航 + 紧凑日历 */
+nav{position:sticky;top:0;bottom:auto;left:auto;right:auto;z-index:100;background:#0b1018;border-bottom:1px solid #293342;margin:0;padding:8px 10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:none;justify-content:stretch}
+nav button{max-width:none;min-width:0;font-size:13px;padding:8px 2px;white-space:nowrap}
+body{padding-bottom:0!important}
+header{padding:14px 16px 8px}main{padding:10px 12px 28px}
+section.cal{padding:7px;margin:4px 0}
+section.cal h2{font-size:14px;margin:1px 0}
+/* 计划标题数据按钮 */
+section.cal h2,.calhist>summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pdatabtn{background:#1d2c1c;border:1px solid var(--lime);color:var(--lime);border-radius:6px;padding:3px 9px;font-size:11px;line-height:1.4;cursor:pointer;font-weight:600;white-space:nowrap}
+.pdatabtn:hover{background:#2a4026}
+.pdatabtn:active{transform:translateY(1px)}
+/* 计划数据面板 */
+.pdatapanel{background:#111a22;border:1px solid #2b3a49;border-radius:8px;padding:9px 12px;margin:5px 0 8px;font-size:12px;line-height:1.6}
+.pdatapanel[hidden]{display:none}
+.pdatapanel h3{margin:0 0 6px;font-size:12px;color:var(--lime)}
+.pdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px 14px}
+.pdgrid>div{display:flex;flex-direction:column}
+.pdgrid small{color:#8e9bab;font-size:10px}
+.pdgrid b{color:#e6edf5;font-size:13px}
+.pdnote{margin-top:6px;color:#8e9bab;font-size:10px}
+/* 计划底部模块区（设计思路/动作概览/频次） */
+.planfoot{margin-top:6px;padding-top:4px;border-top:1px dashed #2b3a49}
+/* 动作强度百分比 */
+.wover-ex .expct{color:#e5c58b;font-size:11px;font-weight:700;margin-left:5px;white-space:nowrap}
+.wover-ex .expct.aux{color:#7f8ea3;font-weight:400}
+/* 极限联动确认按钮 */
+.syncbar{margin-top:7px;padding:7px 10px;background:#1a1408;border:1px solid #e5c58b;border-radius:8px;font-size:11px;color:#e5c58b;line-height:1.5}
+.syncbar.pending{background:#2a1e08;border-color:#ffd97a;animation:syncpulse 1.4s ease-in-out infinite}
+@keyframes syncpulse{50%{border-color:#fff0b8}}
+.syncbar button{margin-left:8px;background:#e5c58b;color:#1a1408;border:0;border-radius:6px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.syncbar button:hover{background:#ffd97a}
+.syncbar .syncpick{margin:5px 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.syncbar .syncpick b{color:#ffd97a;font-weight:700}
+.syncbar .chkplan{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;background:#2a1e08;border:1px solid #5a4a1e;border-radius:6px;cursor:pointer}
+.syncbar .chkplan input{accent-color:#e5c58b;width:13px;height:13px;margin:0}
+.syncbar .chkplan small{color:#c9a25c}
+.syncbar small{display:block;color:#b9a672;margin-top:3px;font-size:10px}
+section.cal .card{padding:5px 6px;margin:3px 0;font-size:11px}
+section.cal .row button{padding:3px 1px;font-size:10px;min-height:24px;margin:0 1px 2px 0}
+section.cal small{font-size:9px}
+
+/* V3.9 训练日紧凑 */
+.excard{padding:8px 10px;margin:8px 0;border-radius:10px}
+.exhead small{font-size:10px}
+.exhead h3{font-size:15px}
+.restbox small{font-size:10px}
+.restbox>b{font-size:20px}
+.restctl select,.restctl button{padding:2px 6px;font-size:11px}
+.loadstat{margin:6px 0 2px;padding:5px 0;font-size:11px}
+.wtier{margin:4px 0}
+.wtitle{padding:3px 0;font-size:11px}
+.wtitle b{font-size:12px}
+.logthead,.logrow{padding:4px 0;gap:4px}
+.logthead{font-size:10px}
+.logrow{font-size:12px}
+.logrow .lgname{font-size:11px;line-height:1.25}
+.logrow .lgname .st{font-size:10px}
+.logrow .lgname input[type=checkbox]{width:13px;height:13px}
+.logrow input[type=number]{padding:4px 2px;font-size:13px;border-radius:5px;min-height:30px}
+.topline{padding:6px 8px;margin:6px 0}
+.topline h2{font-size:15px}
+.qs{margin:5px 0;gap:6px}
+.qs button{padding:5px 9px;font-size:12px;min-height:32px}
+.finishbar{padding:8px;margin:8px 0 14px}
+.mini{font-size:11px}
+.mini input{padding:4px 3px}
+textarea{min-height:34px}
+details.fold summary{font-size:11px}
+/* V4.0 训练日增强 */
+.weeknav{display:flex;gap:4px;margin:6px 0 2px;overflow-x:auto}
+.weeknav button{flex:1;min-width:0;padding:5px 0;font-size:10px;background:#121821;border:1px solid #293342;color:#9aa7b8;border-radius:6px;white-space:nowrap}
+.weeknav button.cur{background:#c8f560;color:#0a0d13;font-weight:700;border-color:#c8f560}
+.weeknav button.ok{color:#7fd97f}
+.weeknav button.skip{color:#e0b060;text-decoration:line-through}
+.volstat{margin:8px 0;padding:6px 10px;border-radius:10px;background:#121821;border:1px solid #293342}
+.volstat h2{font-size:12px;margin:0 0 4px;color:#c8f560}
+.volstat .vrow{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#9aa7b8}
+.volstat .vrow b{color:#e8eef5;font-size:12px}
+.focusbar{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(200,245,96,.08);border:1px solid rgba(200,245,96,.28);font-size:12px;color:#d6e7b8;line-height:1.5}
+.focusbar b{color:#c8f560}
+.rvsum{margin:8px 0}
+.wfocus{display:block;font-size:10px;color:#9aa0a6;line-height:1.35;margin:2px 0 6px;font-weight:400}
+.wdel{font-size:10px;color:#ffc08a}
+section.cal .row button.done,.weeknav button.ok{background:rgba(200,245,96,.14);border-color:var(--lime);color:var(--lime)}
+.lgname .grpct{color:var(--lime);font-weight:600;font-size:12px}
+.lgname .okmark{color:var(--lime);font-size:12px}
+.purpose{display:block;color:#8ba0b8;font-size:11px;line-height:1.45;margin:3px 0 9px;font-weight:400}.arch{margin:8px 0;border:1px solid #293749;border-radius:10px;padding:8px 12px}.arch summary{cursor:pointer;color:#e5c58b;font-size:13px}.autoentry{border:1px solid #6b5836}.autoentry td,.autoentry th,.arch td,.arch th,.logic46 td,.logic46 th{font-size:12px;padding:6px}.logic46 .card{padding:10px;margin:8px 0}.resbar{font-size:12px;color:#a9bdd4;background:#101922;border-radius:8px;padding:6px 10px;margin:6px 0}.resbar button{font-size:11px;padding:3px 8px;margin-left:8px}.autoentry .scroll table,.arch .scroll table{min-width:620px}.logic46 .scroll table{min-width:760px}.autoentry th,.arch th,.logic46 th{white-space:nowrap}@media(max-width:600px){.purpose{font-size:10px}.autoentry td,.autoentry th,.arch td,.arch th,.logic46 td,.logic46 th{font-size:11px;padding:4px}}.peak47{border:1px solid #6b5836;background:#1b1a12;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:12px;line-height:1.5}.peak47.risk{border-color:#8a3b3b;background:#241414}.peak47 button{font-size:11px;padding:3px 8px;margin-left:8px}.peak47 .anchor{color:#e5c58b}header h1{font-family:"Microsoft YaHei","微软雅黑",system-ui,sans-serif;font-weight:800;font-style:normal;font-size:clamp(24px,6vw,34px);letter-spacing:2px;line-height:1.15;color:#f0cb86;text-shadow:0 2px 6px #0008}
+header .slogan{margin:4px 0 0;color:#9fb0c4;font-size:13px;font-style:italic;letter-spacing:.5px}header>small{letter-spacing:3px;font-weight:700;color:#c9a25c}.big i{font-size:.5em;color:#b9a172;font-style:normal;font-weight:500}.gaplist{margin:14px 0;display:grid;gap:8px}.gaprow{background:#0f1722aa;border:1px solid #3a3423;border-radius:12px;padding:9px 12px}.gaprow .gt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.gaprow b{color:#f4d59b;font-size:15px;min-width:42px}.gaprow span{color:#9fb0c4;font-size:12px;flex:1}.gaprow em{font-style:normal;font-size:13px;font-weight:700}.gaprow em.need{color:#ff9e5e}.gaprow em.done{color:#75d6b0}.gaprow .bar{height:5px;background:#2a3546;border-radius:4px;margin-top:7px;overflow:hidden}.gaprow .bar i{display:block;height:100%;background:linear-gradient(90deg,#e5a63c,#ffd98a);border-radius:4px}@media(prefers-reduced-motion:reduce){header h1{animation:none}}.kbadge{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:9px;margin-left:6px;vertical-align:middle}.kbase{background:#2a3b52;color:#9fc4f0}.kpeak{background:#5a4321;color:#ffd98a}.kcons{background:#3a2f4d;color:#c9a8f0}.kdel{background:#1f423a;color:#8fe0c4}.kload{background:#333c48;color:#a8b6c6}.kday{color:#ffd98a}.ckweek{border:1px solid #33445a;border-radius:12px;padding:10px;margin:10px 0}.ckgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px 12px;margin-top:8px}.ckgrid label{margin:0;font-size:12px;color:#a9bdd4}.ckgrid select{width:100%;font-size:12px;padding:4px 6px}.cksum{background:#101922;border:1px solid #3a3423;border-radius:10px;padding:10px;font-size:12px;line-height:1.7;color:#c9d6e6}.ckinline{margin-top:8px;padding-top:7px;border-top:1px dashed #3a4a60}
+.ckinline summary{cursor:pointer;list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:11px;color:#c9a25c;padding:1px 0}
+.ckinline summary::-webkit-details-marker{display:none}
+.ckinline summary::before{content:'▸';color:#8ba0b8}
+.ckinline[open] summary::before{content:'▾'}
+.ckneed{color:#e8a94a;font-weight:700}
+.ckdone{color:#6fc79a;font-weight:700}
+.ckcb{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;color:#a8b8ca;margin:2px 7px 2px 0;cursor:pointer;white-space:nowrap}
+.ckcbs{display:flex;flex-wrap:wrap;gap:0 2px}
+.ckfblk{margin:5px 0;font-size:11px;color:#9fb0c4}
+.ckskip{margin-top:8px;padding-top:6px;border-top:1px dashed #3a4a60;font-size:10.5px;color:#6f9a88}
+.ckstat{font-size:11px;margin:6px 0;padding:5px 9px;border-radius:7px;background:#141d28;border:1px solid #334154;color:#9fb0c4}
+.ckstat.warn{background:#2a2218;border-color:#6b5836;color:#e8a94a}.ckgrid label.ckf{display:flex;align-items:center;gap:4px;margin:3px 0;font-size:11px;color:#9fb0c4}.ckgrid label.ckf select{flex:1;min-width:0;font-size:11px;padding:2px 4px;max-width:100%}
+.hintline{display:flex;align-items:flex-start;gap:6px;cursor:pointer}
+.hintbtn{flex:0 0 auto;width:18px;height:18px;min-height:18px;min-width:18px;line-height:16px;border-radius:50%;border:1px solid #5a6b7f;background:#1b2634;color:#9fc7ff;font-size:12px;font-weight:700;cursor:pointer;padding:0;text-align:center}
+.hintline.open .hintbtn{background:#2c4361;color:#fff}
+.hintlabel{font-size:11px;color:#6b7d90;line-height:18px}
+.hintbox{display:none;flex:1;font-size:inherit;line-height:inherit}
+.hintline.open .hintlabel{display:none}
+.hintline.open .hintbox{display:inline}\nnav{grid-template-columns:repeat(3,minmax(0,1fr))!important} .choices{display:flex;flex-wrap:wrap;gap:6px}.choices label{background:#192332;padding:5px 9px;border-radius:8px;font-size:12px}.wide{width:100%} details{margin:8px 0} .cal .row button{flex:1} .logrow .lgname{white-space:normal} textarea{min-height:90px} .survey{border-top:1px solid #36465b;padding:14px 0}.survey h3{color:#e5c58b;margin:0 0 8px}.survey h4{margin:14px 0 4px;font-size:14px;color:#f0cb86}.survey b{display:block;margin:10px 0 2px;color:#a9bdd4;font-size:13px}.survey input[type=number]{width:100%}.survey .choices label{padding:8px;border:1px solid #36465b;border-radius:9px}.survey .choices label:has(input:checked){border-color:#e5c58b;background:#403727}.survey .choices{gap:7px} .pbar{height:6px;background:#2a3546;border-radius:4px;margin:8px 0 4px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#e5a63c,#ffd98a);border-radius:4px}.survey{padding:8px 0}.survey h3{font-size:17px;margin:0 0 4px}.survey h4{margin:7px 0 2px;font-size:13px}.survey b{margin:5px 0 0;font-size:12px}.survey .grid{grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:5px}.survey input,.survey select{min-height:34px!important;font-size:13px;padding:5px 6px}.survey textarea{min-height:44px!important}.survey .choices{gap:4px}.survey .choices label{padding:4px 7px;font-size:12px}.survey .ghead{margin:5px 0 2px;padding:5px 8px}.survey .setrow{padding:2px 0;gap:4px}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}.grid3 .card{padding:10px;margin:0;min-width:0;overflow-wrap:anywhere}.grid3 h3{font-size:15px;margin:0 0 5px}.grid3 .big{font-size:26px}.grid3 .purpose{font-size:11px;margin:3px 0}@media(max-width:600px){.survey .choices label{padding:5px 6px;font-size:11px}.grid3{gap:4px}.grid3 .card{padding:6px 5px}.grid3 h3{font-size:12px}.grid3 .big{font-size:20px}.grid3 small,.grid3 .purpose{font-size:10px;line-height:1.35}.grid3 .pbar{margin:5px 0 2px}}/* 上中下堆叠 + 卡片内部横向 */
+.vstack{display:flex;flex-direction:column;gap:8px}
+.vstack .card{margin:0;padding:10px 14px}
+.hcard{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hcard .cleft{flex:0 0 150px;min-width:120px}
+.hcard .cleft h3{margin:0 0 4px;font-size:15px}
+.hcard .cleft .big{font-size:24px}
+.hcard .cleft h3 small{font-size:10px}
+.hcard .cright{flex:1 1 240px;min-width:0}
+.hcard .cright .purpose{margin:2px 0}
+/* 当前极限 → 目标极限 */
+.limrow{display:flex;align-items:flex-end;gap:6px;margin:3px 0;flex-wrap:wrap}
+.limrow>b{flex:0 0 42px;color:#e5c58b;font-size:12px;padding-bottom:7px}
+.limrow label{flex:1 1 110px;margin:0;font-size:11px}
+.limrow .arrow{color:#e5c58b;font-size:16px;padding-bottom:5px}
+/* 训练响应紧凑表格 */
+.respgrid{display:grid;grid-template-columns:minmax(150px,1.6fr) repeat(3,minmax(0,1fr));gap:3px;align-items:center}
+.respgrid .rh{color:#a9bdd4;font-size:11px;padding:3px 5px}
+.respgrid .rl{font-size:11px;color:#f0cb86;padding:3px 4px}
+.respgrid select{width:100%;min-height:28px!important;font-size:10.5px;padding:2px 3px}
+/* 问卷整体再压缩 */
+.survey{padding:5px 0}
+.survey h3{font-size:14px;margin:0 0 2px}
+.survey h4{font-size:11.5px;margin:4px 0 1px;color:#f0cb86}
+.survey b{font-size:10.5px;margin:2px 0 0}
+.survey label{font-size:10.5px}
+.survey .grid{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:3px}
+.survey input,.survey select{min-height:28px!important;font-size:11px;padding:3px 5px}
+.survey textarea{min-height:32px!important;font-size:11px;padding:4px 6px}
+.survey .choices{gap:3px}
+.survey .choices label{padding:2px 5px;font-size:10.5px}
+.survey .ghead{margin:3px 0 1px;padding:3px 6px;font-size:11px}
+.survey .setrow{padding:1px 0;gap:3px;font-size:10.5px}
+@media(max-width:600px){.hcard{gap:8px}.hcard .cleft{flex:0 0 96px;min-width:96px}.hcard .cleft h3{font-size:12px}.hcard .cleft .big{font-size:19px}.hcard .cright{flex:1 1 100%}.limrow>b{flex-basis:38px}.respgrid{grid-template-columns:minmax(112px,1.4fr) repeat(3,minmax(0,1fr))}.respgrid .rl,.respgrid .rh{font-size:10px}.respgrid select{font-size:9.5px;padding:2px 1px}}
+/* 三大项进步：高度缩窄约一半 */
+.p3card{padding:5px 12px!important;flex-wrap:nowrap;gap:10px;min-height:0}
+.p3card .cleft{flex:0 0 118px;min-width:100px}
+.p3card .cleft h3{margin:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p3card .cleft h3 small{font-size:9px}
+.p3card .cleft .big{font-size:19px;line-height:1.1}
+.p3card .cleft .big i{font-size:.5em}
+.p3card .cright{flex:1 1 160px;min-width:0;font-size:11px}
+.p3card .cright small{font-size:10px;line-height:1.3;display:block}
+.p3card .pbar{height:4px;margin:3px 0 1px}
+/* AI 协同工作流 */
+.flowstep{border:1px solid #293749;border-radius:10px;padding:8px 12px;margin:8px 0;background:#131c28}
+.flowstep>b{display:block;color:#e5c58b;font-size:14px;margin-bottom:3px}
+.flowstep>small{display:block;color:#a9bdd4;font-size:11px;line-height:1.5;margin-bottom:6px}
+.flowstep textarea{min-height:70px}
+.flow>details{margin-top:8px}
+.flow>details>summary{cursor:pointer;color:#9aa0a6;font-size:12px}
+.flow pre{background:#0d1420;border:1px solid #293749;border-radius:8px;padding:8px;font-size:11px;line-height:1.5;overflow:auto;max-height:260px}
+@media(max-width:600px){.p3card{padding:4px 8px!important;gap:6px}.p3card .cleft{flex:0 0 88px;min-width:88px}.p3card .cleft h3{font-size:11px}.p3card .cleft .big{font-size:16px}.p3card .cright small{font-size:9px}.p3card .pbar{height:3px;margin:2px 0 0}.flowstep{padding:6px 8px}}
+/* 计划设计思路 */
+.bpsec .bpmeta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.bpsec .bpmeta span{background:#192332;border:1px solid #293749;border-radius:6px;padding:3px 8px;font-size:11px;color:#c8d4e2}
+.bpsec .bptitle{display:block;color:#f0cb86;font-size:12px;margin:10px 0 4px}
+.bpsec .bplist{border:1px solid #293749;border-radius:8px;overflow:hidden}
+.bpsec .weekstruct{border-bottom:1px solid #1c2735}
+.bpsec .weekstruct:last-child{border-bottom:0}
+.bpsec .weekstruct>summary{padding:6px 10px;cursor:pointer;color:#e5c58b;font-size:12px;background:#151f2c}
+.bpsec .weekstruct>summary small{color:#8ba0b8;font-size:10px;margin-left:6px}
+.bpsec .dayblock{padding:5px 10px;border-top:1px solid #1c2735}
+.bpsec .dayhead{color:#c8d4e2;font-size:11px;font-weight:600;margin-bottom:3px}
+.bpsec .exrow{display:flex;gap:6px;align-items:baseline;font-size:11px;padding:2px 0;flex-wrap:wrap}
+.bpsec .exrow .cat{font-size:9px;border-radius:4px;padding:1px 5px;flex:0 0 auto}
+.bpsec .exrow .cat.c主项{background:#3b2f1a;color:#e5c58b}
+.bpsec .exrow .cat.c变式{background:#1c2c3b;color:#8fb8e0}
+.bpsec .exrow .cat.c辅助项{background:#20301f;color:#9fd09a}
+.bpsec .exrow .exname{color:#e8eef5;flex:1 1 auto}
+.bpsec .exrow small{color:#8ba0b8;font-size:10px;white-space:nowrap}
+@media(max-width:600px){.bpsec .bpmeta span{font-size:10px}.bpsec .exrow small{flex:1 1 100%;padding-left:32px}.bpsec .weekstruct>summary small{display:block;margin-left:0}}
+/* 数据收集便捷化 */
+.minibtn{background:#22344a;border:1px solid #3c5470;color:#bcd3ee;border-radius:6px;padding:3px 8px;font-size:11px;min-height:0;white-space:nowrap}
+.minibtn:hover{background:#2c4561;color:#fff}
+.exhead .minibtn{margin-top:6px}
+.logrow .lgname{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.logrow .lgname .st{color:var(--lime)}
+.logrow .planned{color:#93a4b8;font-size:12px}
+.logrow .planned .gprow{display:block;color:#e5c58b;font-size:10px;font-weight:700;margin-top:1px}
+.logrow .planned .gprow.aux{color:#7f8ea3;font-weight:400}
+.logrow .planned .rpeadv{display:block;color:var(--lime);font-size:10px;font-weight:700;margin-top:2px;line-height:1.3}
+.logrow .planned .rpeadv.down{color:#ffb26b}
+.logrow .planned .rpeadv.up{color:#7ee0b0}
+.rpehint{color:#e5c58b;font-size:11px;margin-top:4px;line-height:1.4}
+.logrow.rowdone input[type=number]{border-color:#3f7d5c;background:#14261d}
+/* 逐组处方重点字段放大：计划次数 / 预设RPE */
+.logrow .planned .preps{display:inline-block;color:#ffd97a;font-size:16px;font-weight:800;line-height:1;margin-left:1px}
+.logrow .lgname .prpe{display:inline-block;color:#8fe0ae;font-size:16px;font-weight:800;line-height:1}
+@media(max-width:600px){.logrow .planned .preps,.logrow .lgname .prpe{font-size:14px}}
+.volbar{height:8px;background:#2a3546;border-radius:5px;overflow:hidden;margin:4px 0 8px}
+.volbar i{display:block;height:100%;background:linear-gradient(90deg,#4f9d76,#8fe0ae);border-radius:5px;transition:width .2s}
+.datamgr{margin-top:16px}
+.databtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btnlabel{display:inline-flex;align-items:center;gap:6px;background:#192332;border:1px solid #36465b;border-radius:8px;padding:9px 12px;cursor:pointer;color:inherit}
+.btnlabel input{display:none}
+@media(max-width:600px){.minibtn{padding:4px 8px}}
+/* UI v2 调整 */
+.exhead{flex-wrap:nowrap;align-items:center}
+.exhead>div:first-child{flex:1 1 auto;min-width:0}
+.exhead .restbox{flex:0 0 auto}
+.endbar{display:flex;justify-content:center;margin:10px 0 24px}
+.endbar button{background:#c8f560;color:#0a0d13;font-weight:700;border-color:#c8f560;padding:10px 26px;font-size:15px}
+/* 训练日历：更紧凑、字体更大 */
+section.cal{padding:5px;margin:4px 0}
+section.cal h2{font-size:15px;margin:1px 0}
+section.cal .card{padding:4px 6px;margin:2px 0}
+section.cal .card>b{font-size:13px}
+section.cal .wfocus{font-size:11px}
+section.cal .row button{padding:4px 2px;font-size:12px}
+section.cal small{font-size:11px}
+section.cal .vrow,section.cal .vrow b{font-size:12px}
+details.fold summary{font-size:12px}
+.calhist>summary{font-size:14px}
+/* 首页三大项进步：字体加大 */
+.p3card .cleft h3{font-size:15px}
+.p3card .cleft .big{font-size:22px}
+.p3card .cright{font-size:12px}
+.p3card .cright small{font-size:11px}
+@media(max-width:600px){.p3card .cleft h3{font-size:13px}.p3card .cleft .big{font-size:19px}.p3card .cright small{font-size:10px}section.cal .card>b{font-size:12px}section.cal .wfocus{font-size:10px}section.cal .row button{font-size:11px}}
+/* UI v3 调整 */
+header h1 .h1sub{font-size:1em;letter-spacing:0;color:inherit;font-weight:inherit;vertical-align:baseline;margin-left:.15em}
+header .fullname{font-size:15px;letter-spacing:2px;color:#e5c58b;font-weight:700;margin:6px 0 0}
+header .slogan{margin-top:2px}
+/* 计时按钮：醒目 */
+.timerbtn{font-size:16px;font-weight:800;padding:12px 20px;border-radius:10px;letter-spacing:1px;box-shadow:0 4px 12px #0006}
+.startbtn{background:#c8f560;color:#0a0d13;border:2px solid #dcff8a}
+.endbar button.endbtn{background:#ff9a5c;color:#1a0d05;border:2px solid #ffc08a;font-size:16px;font-weight:800;padding:12px 20px;box-shadow:0 4px 12px #0006}
+.endbar button.endbtn:hover,.qs button.startbtn:hover{filter:brightness(1.1)}
+/* 三大导航条：加大 + 不同颜色 */
+nav button{font-size:15px;font-weight:700;min-height:52px;border-radius:10px;border:2px solid transparent}
+nav button.nav0{background:#5a4520;color:#ffd98a;border-color:#8a6c33}
+nav button.nav1{background:#1f5133;color:#b6f0c6;border-color:#357a4c}
+nav button.nav3{background:#224066;color:#bcd6ff;border-color:#38639c}
+nav button.nav0.active{background:#f0cb86;color:#1a1408;border-color:#fff0c4}
+nav button.nav1.active{background:#8fe0a8;color:#06210f;border-color:#c8f5d5}
+nav button.nav3.active{background:#8fb8f0;color:#081a30;border-color:#cfe0ff}
+/* 训练日历：按周数配色 + 小周期标签 */
+.wk{border-left-width:5px;border-left-style:solid}
+.wkk0{border-left-color:#6fa8ff;background:linear-gradient(90deg,#16233a,#111923)}
+.wkk1{border-left-color:#ff8a8a;background:linear-gradient(90deg,#3a1e1e,#111923)}
+.wkk2{border-left-color:#7fe0a8;background:linear-gradient(90deg,#162e22,#111923)}
+.wkk3{border-left-color:#ffcf6f;background:linear-gradient(90deg,#332a16,#111923)}
+.wkk4{border-left-color:#c9a0ff;background:linear-gradient(90deg,#281c3a,#111923)}
+.wkk5{border-left-color:#9aa7b8;background:linear-gradient(90deg,#202a38,#111923)}
+.wkhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wkhead b{font-size:14px}
+.wkkind{font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;white-space:nowrap}
+.wkk0 .wkkind{color:#a9ccff;background:#23406b}
+.wkk1 .wkkind{color:#ffb3b3;background:#5a2626}
+.wkk2 .wkkind{color:#a8f0b8;background:#1e4a30}
+.wkk3 .wkkind{color:#ffe0a0;background:#5a4718}
+.wkk4 .wkkind{color:#dcc0ff;background:#41285f}
+.wkk5 .wkkind{color:#c4cfdd;background:#2b3646}
+.scopemodal{border:1px solid #4a5f7a;background:#131c28;border-radius:12px;padding:14px;margin:8px 0}
+.scopemodal h3{margin:0 0 4px;color:#e5c58b;font-size:16px}
+.scopemodal label{display:flex;align-items:center;gap:8px;background:#1b2634;border:1px solid #34465c;border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer;font-size:13px}
+.scopemodal input[type=radio]{width:16px;height:16px;accent-color:#e5c58b;flex:0 0 auto}
+.scopebtns{display:flex;gap:8px;margin-top:10px}
+@media(max-width:600px){header .fullname{font-size:13px;letter-spacing:1px}.timerbtn{font-size:15px;padding:11px 16px}nav button{font-size:13px;min-height:52px}nav button span{font-size:22px}}
+/* ============ CAVEMAN 主题美化 ============ */
+:root{--bg:#0d100f;--surface:#151917;--surface2:#111513;--card:#171c19;--line:#2b332d;--text:#f1f5ee;--muted:#9ba69c;--lime:#d5fa75;--cyan:#6fd4e8;--blue:#7cc7ff;--gold:#ffd166;--green:#a5e878;--purple:#c4b0ff;--radius:12px}
+body{background:var(--bg);color:var(--text)}
+header{border-bottom:1px solid var(--line);padding:22px 20px 18px}
+header h1{font-size:clamp(30px,7vw,54px);font-weight:900;letter-spacing:-1px;color:#fff;line-height:1.05}
+header h1 .h1sub{color:var(--lime)}
+header .fullname{color:var(--gold);font-weight:800;letter-spacing:3px;font-size:13px}
+header .slogan{color:var(--muted);letter-spacing:3px;font-weight:600}
+/* 三大导航：放大居中、多彩描边胶囊 */
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+nav button{font-size:16px;font-weight:800;min-height:56px;border-radius:10px;text-align:center;justify-content:center;display:flex;align-items:center;letter-spacing:.5px}
+nav button.nav0{background:transparent;color:var(--gold);border:2px solid var(--gold)}
+nav button.nav1{background:transparent;color:var(--lime);border:2px solid var(--lime)}
+nav button.nav3{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+nav button.nav0.active{background:var(--gold);color:#15170f;border-color:var(--gold)}
+nav button.nav1.active{background:var(--lime);color:#10180a;border-color:var(--lime)}
+nav button.nav3.active{background:var(--blue);color:#0a1520;border-color:var(--blue)}
+/* 卡片/区块：深色渐变 + 细边框 */
+section,.card{background:linear-gradient(145deg,#171c19,#111513);border:1px solid var(--line);border-radius:var(--radius)}
+h2{color:var(--text);font-weight:800}
+h3{color:var(--text);font-weight:700}
+small,.muted{color:var(--muted)}
+/* 英文小标签风格（用于区块标题前） */
+.kicker{font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+/* 三大项进步：荧光强调数字 */
+.p3card .cleft .big{color:var(--lime);font-weight:900}
+.pbar i{background:linear-gradient(90deg,#8fbf3d,var(--lime))}
+/* 计时按钮：荧光黄绿主按钮风格 */
+.timerbtn{border-radius:8px;letter-spacing:1px;font-weight:900}
+.startbtn{background:var(--lime);color:#10180a;border:2px solid var(--lime)}
+.endbtn{background:var(--gold);color:#1c1405;border:2px solid var(--gold)}
+/* 主按钮统一荧光风格 */
+button.primary{background:var(--lime);color:#10180a;border-color:var(--lime);font-weight:800}
+/* 周次彩色标签：改为参考页色板 */
+.wkk0{border-left-color:var(--blue);background:linear-gradient(90deg,#142029,#111513)}
+.wkk1{border-left-color:#ff8a7a;background:linear-gradient(90deg,#2a1817,#111513)}
+.wkk2{border-left-color:var(--green);background:linear-gradient(90deg,#152318,#111513)}
+.wkk3{border-left-color:var(--gold);background:linear-gradient(90deg,#262114,#111513)}
+.wkk4{border-left-color:var(--purple);background:linear-gradient(90deg,#20182a,#111513)}
+.wkk5{border-left-color:var(--cyan);background:linear-gradient(90deg,#14232a,#111513)}
+.wkkind{letter-spacing:1px;font-weight:800}
+.wkk0 .wkkind{color:var(--blue);background:#18303d}
+.wkk1 .wkkind{color:#ffb0a4;background:#3a1f1c}
+.wkk2 .wkkind{color:var(--green);background:#1c3320}
+.wkk3 .wkkind{color:var(--gold);background:#3a3018}
+.wkk4 .wkkind{color:var(--purple);background:#2c2040}
+.wkk5 .wkkind{color:var(--cyan);background:#183038}
+/* 完成按钮/周导航 荧光化 */
+.weeknav button.cur{background:var(--lime);color:#10180a;border-color:var(--lime)}
+section.cal .row button.done,.weeknav button.ok{background:rgba(213,250,117,.14);border-color:var(--lime);color:var(--lime)}
+.volstat h2{color:var(--lime)}
+.volbar i{background:linear-gradient(90deg,#8fbf3d,var(--lime))}
+@media(max-width:600px){nav button{font-size:14px;min-height:52px}header h1{font-size:clamp(28px,8vw,40px)}}
+/* 计划核心设计思路（日历表头下，默认折叠） */
+details.plan-rationale{background:#141c24;border:1px solid #2b3a49;border-left:3px solid #e5c58b;border-radius:8px;padding:7px 11px;margin:4px 0 8px;font-size:12px;line-height:1.55;color:#c7d3e2}
+details.plan-rationale>summary{cursor:pointer;list-style:none;font-weight:700;color:#e5c58b}
+details.plan-rationale>summary::-webkit-details-marker{display:none}
+details.plan-rationale>summary small{font-weight:400;color:#8e9bab;font-size:11px;margin-left:6px}
+details.plan-rationale>div{display:block;margin-top:6px;white-space:pre-wrap;padding-top:6px;border-top:1px dashed #2b3a49}
+details.plan-rationale.muted{color:#8e9bab;border-left-color:#4a5a6b}
+details.plan-rationale.muted>summary{color:#8e9bab}
+/* 训练动作概览（核心设计思路下，折叠，仅结构不含强度细节） */
+details.wover{margin:4px 0 8px}
+details.wover>summary{font-size:12px;font-weight:700;color:#7fd4e8;cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+details.wover>summary::-webkit-details-marker{display:none}
+details.wover>summary small{font-weight:400;color:#8e9bab;font-size:11px}
+details.wover>div{background:#121a22;border:1px solid #2b3a49;border-radius:6px;padding:8px 10px;margin-top:6px}
+.wover-hint{color:#8e9bab;font-size:11px;margin-bottom:6px;line-height:1.5}
+.wover-day{padding:5px 0;border-top:1px dashed #2b3a49}
+.wover-day>b{color:#c8d4e2;font-size:12px;margin-right:8px;display:inline-block;min-width:38px}
+.wover-ex{display:inline-flex;align-items:center;gap:4px;margin:2px 5px 2px 0;font-size:11px;color:#c7d3e2;background:#1b2530;border:1px solid #2b3a49;border-radius:10px;padding:2px 7px}
+.wover-cat{font-style:normal;font-size:10px;font-weight:700;padding:0 5px;border-radius:6px}
+.wover-cat.m{color:#d5fa75;background:#2a3a1a}
+.wover-cat.v{color:#e5c58b;background:#3a3018}
+.wover-cat.a{color:#9fd6e8;background:#183038}
+.wover-ex em{font-style:normal;font-size:10px;color:#8e9bab}
+.catpick{display:inline-flex;gap:1px;margin-left:3px;vertical-align:middle}
+.catpick b{font-size:9px;font-weight:700;padding:0 4px;border-radius:4px;cursor:pointer;border:1px solid #2b3a49;color:#7f8b9b;background:#121a22;line-height:1.7;transition:.12s}
+.catpick b:hover{border-color:#5a6a7b;color:#c7d3e2}
+.catpick b.on.m{color:#d5fa75;background:#2a3a1a;border-color:#54701f}
+.catpick b.on.v{color:#e5c58b;background:#3a3018;border-color:#6a5620}
+.catpick b.on.a{color:#9fd6e8;background:#183038;border-color:#205565}
+.wover-freq{margin-top:8px;padding-top:7px;border-top:1px solid #2b3a49}
+.wover-freq>b{color:#e5c58b;font-size:12px}
+.wover-freq table{width:100%;border-collapse:collapse;margin-top:5px;font-size:11px}
+.wover-freq th,.wover-freq td{border:1px solid #2b3a49;padding:4px 6px;text-align:center;color:#c7d3e2}
+.wover-freq th{background:#1b2530;color:#e5c58b;font-weight:700}
+.wover-freq th:first-child,.wover-freq td:first-child{text-align:left}
+.wover-freq .wover-total{color:#d5fa75;font-weight:700}
+.volfreq>summary{color:#d5fa75}
+.volfreq td small{display:block;font-size:10px;color:#8e9bab;font-weight:400;margin-top:1px}
+.volfreq tr.voltotal td{background:#1b2530;font-weight:700}
+.volfreq tr.voltotal td:first-child{color:#d5fa75}
+/* 训练日历：每周专项反馈——紧凑排版 + 未填提示图标 */
+.wfb{margin-top:6px}
+.wfb>summary{font-weight:700;color:#c8d4e2;font-size:12px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wfb>summary::-webkit-details-marker{display:none}
+.wfb .fbadge{font-size:11px;font-weight:800;padding:1px 9px;border-radius:10px;white-space:nowrap}
+.wfb .badge-todo{background:#3a1f1c;color:#ff8a7a;animation:fbPulse 1.8s ease-in-out infinite}
+.wfb .badge-part{background:#3a3018;color:#ffd166}
+.wfb .badge-done{background:#1c3320;color:#75d6b0}
+@keyframes fbPulse{0%,100%{opacity:1}50%{opacity:.45}}
+.wfb .fbgroup{margin:6px 0}
+.wfb .fbgroup>.gt{font-size:11px;color:#a9b8cc;display:block;margin-bottom:3px}
+.wfb .fbneed{color:#ff6b5e;font-size:12px;animation:fbPulse 1.4s ease-in-out infinite}
+.wfb .choices{gap:3px}
+.wfb .choices label{padding:2px 7px;font-size:11px;border-radius:6px;background:#1b2531}
+.wfb .fbinput{display:inline-flex;align-items:center;gap:5px;margin:3px 10px 3px 0;font-size:11px;color:#a9b8cc}
+.wfb .fbinput input{width:74px;padding:3px 6px;font-size:11px}
+.wfb textarea{min-height:38px;font-size:11px;margin-top:4px}
+/* 首页疲劳监控模块 */
+.fatmon{padding:14px!important}
+.fatmon .fmhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fatmon .fmhead h2{margin:0}
+.fatmon .fmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.fatmon .fmcell{background:linear-gradient(145deg,#1a211b,#121713);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fatmon .fmcell .lab{font-size:11px;color:var(--muted)}
+.fatmon .fmcell .val{font-size:30px;font-weight:900;line-height:1.05;margin-top:2px}
+.fatmon .fmcell .val small{font-size:12px;font-weight:600;color:var(--muted)}
+.fatmon .gauge{height:10px;background:#263024;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.fatmon .gauge i{display:block;height:100%;border-radius:6px;transition:width .2s}
+.fatmon .state{display:inline-block;font-size:13px;font-weight:800;padding:3px 12px;border-radius:10px;letter-spacing:1px}
+.fatmon .st-good{background:#1c3320;color:var(--green)}
+.fatmon .st-mid{background:#3a3018;color:var(--gold)}
+.fatmon .st-high{background:#3a1f1c;color:#ff8a7a}
+.fatmon .st-none{background:#222a35;color:var(--muted)}
+.fatmon .fmbars{display:flex;align-items:flex-end;gap:3px;height:34px;margin:10px 0 2px}
+.fatmon .fmbars .col{flex:1;border-radius:3px 3px 0 0;min-height:3px;position:relative}
+.fatmon .fmbars .col span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:9px;color:var(--muted);white-space:nowrap}
+.fatmon .fmlegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin:8px 0}
+.fatmon .fmlegend b{color:var(--text)}
+.fatmon .fmrow{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:#c9d4e2;margin-top:6px}
+.fatmon .fmrow b{color:var(--text)}
+.fatmon .fmrisk{font-size:12px;line-height:1.6;margin-top:10px;padding:8px 10px;border-radius:8px;background:#101922;border:1px solid #334154}
+.fatmon .fmrisk.warn{background:#2a2218;border-color:#6b5836;color:#e8c98a}
+.fatmon .fmrisk.danger{background:#2a1817;border-color:#7a3b34;color:#ffb0a4}
+.fatmon .fmrisk b{color:inherit}
+@media(max-width:600px){.fatmon .fmcell .val{font-size:24px}.fatmon .fmcell{padding:8px 10px}.fatmon .fmrow{gap:4px 12px;font-size:11px}}
+/* 稳健导出面板：遮罩 + 下载/复制双通道 */
+#savemodal{position:fixed;inset:0;z-index:100;background:rgba(6,10,8,.82);align-items:center;justify-content:center;padding:20px}
+#savemodal .savecard{width:100%;max-width:560px;background:#131c28;border:1px solid var(--lime);border-radius:14px;padding:18px;box-shadow:0 18px 48px rgba(0,0,0,.5)}
+#savemodal h3{margin:0 0 6px;color:var(--lime);font-size:18px}
+#savemodal textarea{width:100%;height:200px;margin:10px 0 4px;background:#0d100f;color:#e6f7c4;border:1px solid #34465c;border-radius:8px;padding:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.5;resize:vertical}
+#savemodal .scopebtns button{flex:1;min-width:0}
+#savemodal .muted{font-size:11px}
+@media(max-width:600px){#savemodal{padding:12px}#savemodal .savecard{padding:14px}#savemodal .scopebtns{flex-wrap:wrap}}
+</style><header><h1>APEX AI <span class="h1sub">力训工具</span></h1><p class="fullname">Adaptive Performance EXcellence</p><p class="slogan">Adapt. Evolve. Break Limits.</p></header><nav id="nav"></nav><main id="app"></main><div id="savemodal" onclick="if(event.target===this)closeSave()" style="display:none"></div><script>
+'use strict';
+const KEY='apex_ai_records_v1', L=['深蹲','卧推','硬拉'], $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), clone=x=>JSON.parse(JSON.stringify(x));
+let S={profile:{},cycles:[]}, page=0,C=0,W=0,D=0,pending=null,timers={},weekNotices=[];try{let a=JSON.parse(localStorage.getItem(KEY));if(a&&Array.isArray(a.cycles))S=a}catch(e){};function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('保存失败，请立即导出备份')}}
+const active=()=>S.cycles.at(-1), cycle=()=>S.cycles[C], day=()=>cycle().plan.weeks[W].days[D], dk=()=>W+'/'+D, rec=()=>cycle().logs[dk()]??=( {sets:{},feedback:{}} ), done=r=>r&&r.weight!==''&&r.weight!=null&&Number(r.weight)>=0&&Number(r.reps)>0&&Number(r.rpe)>=1&&Number(r.rpe)<=10, fmt=x=>x==null?'—':Math.round(x*10)/10;
+const weak=[['底部卡顿','髋先起','上背松散','膝盖内扣','腹压不足','深度不稳'],['离胸困难','中段卡顿','锁定困难','肩胛不稳','触胸点不稳','腿驱动不足'],['离地困难','髋先起','中段卡顿','锁定困难','握力不足','腹压不足']];
+const fields=[['base','当前三大项极限（kg，注明测试日期）'],['goal','长期目标及本周期优先突破项目'],['history','训练经历、近期每周组数及强度、有效或无效计划'],['schedule','每周训练日、可用时间及器械'],['health','疼痛、伤病、恢复及睡眠情况'],['other','其他要求及体重级别']];
+function go(p){page=p;render();window.scrollTo(0,0)} function openDay(c,w,d){C=c;W=w;D=d;go(2)}
+function checks(arr,values,fn){return '<div class=choices>'+arr.map(x=>`<label><input type=checkbox ${values?.includes(x)?'checked':''} onchange="${fn}('${esc(x)}',this.checked)">${esc(x)}</label>`).join('')+'</div>'}
+function toggle(obj,k,v,on){let a=obj[k]??=[];obj[k]=on?[...new Set([...a,v])]:a.filter(x=>x!==v);save()}
+function profileWeak(i,v,on){toggle(S.profile,'weak'+i,v,on)} function weeklyWeak(i,v,on){let f=cycle().weekly[W]??={};toggle(f,'weak'+i,v,on)} function weekToggle(w,k,v,on){let f=cycle().weekly[w]??={};toggle(f,k,v,on)}
+function each(c,fn){c.plan.weeks.forEach((w,wi)=>w.days.forEach((d,di)=>d.exercises.forEach((e,ei)=>e.sets.forEach((s,si)=>fn(s,c.logs[wi+'/'+di]?.sets?.[ei+'/'+si],e,wi,di)))))}
+function stats(c,week=null,dayIndex=null){let a={planned:0,done:0,ton:0,by:{}};if(!c)return a;each(c,(s,r,e,w,d)=>{if(week!==null&&w!==week||dayIndex!==null&&d!==dayIndex)return;let b=a.by[e.category]??={planned:0,done:0,ton:0};a.planned++;b.planned++;if(done(r)){a.done++;b.done++;a.ton+=r.weight*r.reps;b.ton+=r.weight*r.reps}});return a}
+function median(a){a=[...a].sort((x,y)=>x-y);return a.length?(a[(a.length-1)>>1]+a[a.length>>1])/2:null}
+function summary(c,w=null,d=null){let a=stats(c,w,d),pct=a.planned?Math.round(a.done/a.planned*100):0;return `<div class=volstat><h2>训练量统计</h2><div class=volbar><i style="width:${pct}%"></i></div><div class=vrow><b>已录入 ${a.done}/${a.planned} 组 · ${pct}%</b> · 吨位 <b>${fmt(a.ton)}kg</b>${Object.entries(a.by).map(([k,v])=>`<span>${k} ${v.done}/${v.planned}组</span>`).join('')}</div>${a.done<a.planned?'<small class=muted>提示：每组填入实际重量、次数与 RPE 后即计入完成。</small>':''}</div>`}
+const surveyGroups=[['stage','02 · 训练阶段',['初级·线性进步中','中级·每周周期化','高级·月度或块周期','不熟悉分期']],['stall','03 · 进步与停滞经历',['未见明显停滞','停滞1–2次·重置后恢复','频繁停滞','长期无进步','未系统训练过']],['gains','04 · 既往有效进步方式',['线性加重','容量积累','强度集中','技术打磨','高频训练','尚无经验']],['priority','05 · 本周期优先突破',['深蹲','卧推','硬拉','三项均衡','技术稳定','恢复重建']],['days','06 · 可训练日',['周一','周二','周三','周四','周五','周六','周日']],['duration','07 · 单次训练时间',['60分钟以内','60–90分钟','90–120分钟','120分钟以上']],['equipment','08 · 可用器械',['杠铃深蹲架','卧推架','哑铃','拉力器','腿举','腿屈伸','腿弯举','安全深蹲杠']],['focus','09 · 训练构成侧重',['竞技三大项为主','主项变种','提升型辅助','体能与一般力量']],['response','10 · 既往训练响应',['高容量有效','高容量疲劳过大','高强度有效','高强度恢复困难','低容量进步不足','技术训练有效','尚不确定']],['recovery','11 · 近期恢复',['睡眠充足','睡眠不足','压力较大','恢复良好','持续疲劳','减重中']],['healthFlags','12 · 伤病与限制',['无已知限制','腰背不适','肩部不适','肘腕不适','髋部不适','膝部不适','腹压不足','有既往伤病']],['style','13 · 硬拉方式',['传统','相扑','两者均练']]];
+function profileChoice(k,v,on){toggle(S.profile,k,v,on)}
+function profileInput(k,v){S.profile[k]=v;save()}
+function singles(arr,val,k){return '<div class=choices>'+arr.map(x=>`<label><input type=radio name="${k}" ${val===x?'checked':''} onchange="profSingle('${k}','${esc(x)}')">${esc(x)}</label>`).join('')+'</div>'}
+function profSingle(k,v){S.profile[k]=v;save()}
+function planField(i,k,v){let a=S.profile.planHistory??=[];a[i]??={};a[i][k]=v;save()}
+function planAdd(){let a=S.profile.planHistory??=[];if(a.length>=8)return alert('最多8条');a.push({});save();render()}
+function planDel(i){S.profile.planHistory?.splice(i,1);save();render()}
+function planRows(){let a=S.profile.planHistory??[];return a.map((r,i)=>`<div class=setrow><input placeholder="计划名称" value="${esc(r.name??'')}" onchange="planField(${i},'name',this.value)"><input placeholder="执行时长" value="${esc(r.dur??'')}" onchange="planField(${i},'dur',this.value)"><input placeholder="力量增长" value="${esc(r.gain??'')}" onchange="planField(${i},'gain',this.value)"><input placeholder="疲劳程度" value="${esc(r.fat??'')}" onchange="planField(${i},'fat',this.value)"><button onclick="planDel(${i})">删除</button></div>`).join('')+'<button onclick="planAdd()">+ 添加一个历史计划</button>'}
+const RESP={int:['60%以下','60～70%','70～80%','80～90%','90%以上','不同强度混合训练','不确定'],vol:['低容量训练效果较好','中等容量训练效果较好','高容量训练效果较好，恢复正常','高容量训练效果较好，但疲劳较大','高容量训练容易导致停滞或退步','不确定'],fat:['高强度单次训练','高强度多次训练','大量中等强度训练','高次数训练','高频率训练','接近力竭的训练','不确定'],rec:['24小时以内','24～48小时','48～72小时','72～96小时','96小时以上','不确定']};
+function survey(){let p=S.profile;return `<div class=survey><h3>一 · 个人基础与训练目标（01–04）</h3><h4>01 · 年龄 / 性别 / 身高 / 当前体重</h4><div class=grid>${[['age','年龄 岁'],['height','身高 cm'],['bodyweight','体重 kg']].map(([k,n])=>`<label>${n}<input type=number min=0 step=0.5 value="${esc(p[k]??'')}" onchange="profileInput('${k}',this.value===''?null:Number(this.value))"></label>`).join('')}</div><b>性别</b>${singles(['男','女'],p.sex,'sex')}<h4>02 · 健身年限 / 专项力量训练年限</h4><div class=grid>${[['years','健身年限 年'],['specYears','专项力量年限 年']].map(([k,n])=>`<label>${n}<input type=number min=0 step=0.5 value="${esc(p[k]??'')}" onchange="profileInput('${k}',this.value===''?null:Number(this.value))"></label>`).join('')}</div><h4>03 · 训练目标</h4>${singles(['力量举','最大力量','增肌兼顾力量','综合发展'],p.goalType,'goalType')}<h4>04 · 三大项当前极限 → 目标极限（先填当前，再填目标）</h4>${L.map(l=>`<div class=limrow><b>${l}</b><label>当前极限 kg<input type=number min=0 step=0.5 value="${esc(p[l+'1RM']??'')}" onchange="profileInput('${l}1RM',this.value===''?null:Number(this.value))"></label><span class=arrow>→</span><label>目标极限 kg<input type=number min=0 step=0.5 value="${esc(p[l+'Goal']??'')}" onchange="profileInput('${l}Goal',this.value===''?null:Number(this.value))"></label></div>`).join('')}<div class=grid><label>目标实现期限<input value="${esc(p.goalDeadline??'')}" onchange="profileInput('goalDeadline',this.value)"></label><label>体重控制要求<input value="${esc(p.weightCtrl??'')}" onchange="profileInput('weightCtrl',this.value)"></label></div></div><div class=survey><h3>二 · 训练历史与进步情况（05–08）</h3><h4>05 · 三大项历史成绩轨迹（过去3/6/12/24个月，未知可留空）</h4>${L.map(l=>`<div class=ghead><b>${l}</b></div><div class=grid>${[[l+'3m','3个月前 kg'],[l+'6m','6个月前 kg'],[l+'12m','12个月前 kg'],[l+'24m','24个月前 kg']].map(([k,n])=>`<label>${n}<input type=number min=0 step=0.5 value="${esc(p[k]??'')}" onchange="profileInput('${k}',this.value===''?null:Number(this.value))"></label>`).join('')}</div>`).join('')}<h4>06 · 三大项是否符合比赛动作标准</h4>${[['sqStd','深蹲 · 深度'],['bpStd','卧推 · 停顿'],['dlStd','硬拉 · 锁定']].map(([k,n])=>`<b>${n}</b>${singles(['符合标准','不完全符合','不符合','不确定'],p[k],k)}`).join('')}<label>装备使用情况（腰带/护膝/弹弓杠等，无则留空）<input value="${esc(p.gear??'')}" onchange="profileInput('gear',this.value)"></label><h4>07 · 使用过的训练计划（执行时间 / 力量增长 / 疲劳程度）</h4>${planRows()}<h4>08 · 最近4周训练情况（频率、组数、次数、重量及RPE）</h4><textarea class=wide onchange="profileInput('recent4w',this.value)" placeholder="手动填写，例：每周4练；深蹲5×5@150–160 RPE7–8；卧推4×6@90 RPE8…">${esc(p.recent4w)}</textarea></div><div class=survey><h3>三 · 三大项专项技术评估（09–11）</h3><h4>09 · 深蹲技术特点及主要问题</h4><b>动作类型</b>${singles(['高杠','低杠','两者均练','不确定'],p.sqType,'sqType')}<b>站距</b>${singles(['窄','中','宽'],p.sqStance,'sqStance')}<b>失败位置</b>${singles(['底部','中段','锁定'],p.sqFail,'sqFail')}<b>技术问题</b>${checks(['提前抬臀','身体前倾','膝盖内扣','腹压不足','深度不足','重心不稳','无明显问题','不确定'],p.sqIssues,"profileChoice.bind(null,'sqIssues')")}<h4>10 · 卧推技术特点及主要问题</h4><b>握距</b>${singles(['窄','中','宽'],p.bpGrip,'bpGrip')}<b>起桥</b>${singles(['无','小桥','大桥'],p.bpBridge,'bpBridge')}<b>动作方式</b>${singles(['停顿卧推','触胸即推'],p.bpMode,'bpMode')}<b>失败位置</b>${singles(['离胸','中段','锁定'],p.bpFail,'bpFail')}<b>技术问题</b>${checks(['肩胛不稳','腿部驱动不足','身体张力丢失','杠铃轨迹不稳','无明显问题','不确定'],p.bpIssues,"profileChoice.bind(null,'bpIssues')")}<h4>11 · 硬拉技术特点及主要问题</h4><b>动作类型</b>${singles(['传统','相扑','两者均练'],p.dlType,'dlType')}<b>失败位置</b>${singles(['无法离地','离地5～10cm','膝盖附近','锁定'],p.dlFail,'dlFail')}<b>技术问题</b>${checks(['提前抬臀','腰背支撑不足','杠铃远离身体','腹压不足','握力不足','无明显问题','不确定'],p.dlIssues,"profileChoice.bind(null,'dlIssues')")}</div><div class=survey><h3>四 · 个人训练响应（12–15，三大项分别回答）</h3><small class=muted>以下答案只作为初始假设，后续以实际训练数据修正</small><div class=respgrid><div class=rh>问题 / 三大项</div><div class=rh>深蹲</div><div class=rh>卧推</div><div class=rh>硬拉</div>${[['12 · 带来力量增长的强度','int','respInt'],['13 · 容量响应','vol','respVol'],['14 · 最难恢复的疲劳来源','fat','respFat'],['15 · 高负荷后恢复时间','rec','respRec']].map(([n,t,k])=>`<div class=rl>${n}</div>${L.map((l,i)=>`<div class=rc><select name="${k}${i}" onchange="profSingle('${k}${i}',this.value)"><option value="">—</option>${RESP[t].map(x=>`<option ${p[k+i]===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`).join('')}`).join('')}</div></div><div class=survey><h3>五 · 个人恢复与身体状况（16–18）</h3><h4>16 · 伤病、疼痛、动作受限或医疗限制</h4><textarea onchange="profileInput('healthDetail',this.value)" placeholder="伤病部位、严重程度、诱发动作、恢复情况及医疗建议">${esc(p.healthDetail)}</textarea><h4>17 · 日常睡眠及生活压力</h4><textarea onchange="profileInput('sleepStress',this.value)" placeholder="睡眠时长与质量、工作性质、生活压力、其他运动">${esc(p.sleepStress)}</textarea><h4>18 · 饮食及营养管理</h4><textarea onchange="profileInput('nutrition',this.value)" placeholder="蛋白质摄入、热量管理、增重／维持／减重">${esc(p.nutrition)}</textarea></div><div class=survey><h3>六 · 训练条件与自我调节（19–20）</h3><h4>19 · 训练条件</h4><b>每周训练天数</b>${singles(['2天','3天','4天','5天','6天','7天','不确定'],p.daysN,'daysN')}<b>固定训练日期</b>${checks(['周一','周二','周三','周四','周五','周六','周日'],p.days,"profileChoice.bind(null,'days')")}<b>单次训练时间</b>${singles(['30分钟','60分钟','90分钟','120分钟以上'],p.sessionLen,'sessionLen')}<b>可用器械</b>${checks(['杠铃深蹲架','卧推架','哑铃','龙门架/拉力器','腿举','腿屈伸','腿弯举','安全深蹲杠','其他器械'],p.equipment,"profileChoice.bind(null,'equipment')")}<b>最小重量调整单位</b>${singles(['0.5kg','1kg','1.25kg','2.5kg','5kg','不确定'],p.minInc,'minInc')}<b>训练偏好</b>${singles(['激进','稳健','保守起步'],p.pref,'pref')}<h4>20 · RPE判断及训练记录能力</h4>${singles(['不了解RPE','了解RPE，但判断不准确','基本能够准确判断RPE','能够较准确判断RPE，并逐组记录','能够记录RPE、动作视频及杠铃速度'],p.rpeSkill,'rpeSkill')}</div><div class=survey><h3>个性化需求（手动填报）</h3><textarea class=wide onchange="profileInput('custom',this.value)" placeholder="填写以上20题未覆盖的个性化要求：动作偏好、特殊限制、周期想法、比赛安排等">${esc(p.custom)}</textarea></div>`}
+
+function bestE1RM(l){let b=null;S.cycles.forEach(c=>each(c,(s,r,e)=>{if(e.lift!==l||!done(r))return;let v=Number(r.weight)*(1+Number(r.reps)/30);if(!b||v>b.v)b={v:v,wgt:Number(r.weight),reps:Number(r.reps),rpe:Number(r.rpe),title:c.plan.title}}));return b}
+function progress3(){let c=active(),sum={base:0,goal:0,cur:0};return `<section><h2>三大项进步</h2><small>历史最佳按已记录组估算1RM（重量×(1+次数/30)），仅统计已填写记录</small><div class="vstack">${L.map(l=>{let base=Number(S.profile[l+'1RM']??c?.plan?.baseline?.[l]??NaN),goal=Number(S.profile[l+'Goal']??NaN),b=bestE1RM(l),cur=b?Math.round(b.v*10)/10:null,pct=(Number.isFinite(base)&&Number.isFinite(goal)&&cur&&goal>base)?Math.min(100,Math.max(0,Math.round((cur-base)/(goal-base)*100))):null;if(Number.isFinite(base)&&base>0)sum.base+=base;if(Number.isFinite(goal)&&goal>0)sum.goal+=goal;if(cur)sum.cur+=cur;return `<div class="card hcard p3card"><div class=cleft><h3>${l}${b?` <small>${esc(b.title)}</small>`:''}</h3><div class=big>${cur==null?'—':cur}<i> kg</i></div></div><div class=cright><small>基准 ${fmt(Number.isFinite(base)?base:null)}kg · 目标 ${fmt(Number.isFinite(goal)?goal:null)}kg${b?`<br>最佳记录 ${b.wgt}kg×${b.reps}@RPE${fmt(b.rpe)}`:''}</small><div class=pbar><i style="width:${pct??0}%"></i></div><small>${pct==null?'在问卷中填写近期极限与目标后显示进度':'向目标进度 '+pct+'%'}</small></div></div>`}).join('')}</div>${sum.base>0?`<small>三项合计：基准 ${fmt(sum.base)}kg → 当前估算 ${fmt(sum.cur)}kg${sum.goal>0?' → 目标 '+fmt(sum.goal)+'kg':''}</small>`:''}</section>`}
+
+/* 首页疲劳监控：读取真实训练反馈，非编造。指数越高=越疲劳 */
+function fatigueMonitor(){
+  // 按时间顺序收集所有带反馈的训练日（周期→周→日）
+  let cells=[];
+  S.cycles.forEach(cy=>cy.plan.weeks.forEach((w,wi)=>w.days.forEach((d,di)=>{
+    let lg=cy.logs[wi+'/'+di];if(!lg)return;let fb=lg.feedback||{};
+    if(!Object.keys(fb).length)return;
+    // 当日RPE偏差：实际RPE - 计划RPE，正=同样重量感觉更费力（客观疲劳信号）
+    let diffs=[];d.exercises.forEach((e,ei)=>e.sets.forEach((s,si)=>{let r=lg.sets?.[ei+'/'+si];if(done(r)&&s.rpe!=null)diffs.push(Number(r.rpe)-Number(s.rpe))}));
+    let diff=diffs.length?diffs.reduce((a,b)=>a+b,0)/diffs.length:null;
+    cells.push({label:'W'+(wi+1),fb:fb,diff:diff});
+  })));
+  const FAT={'正常':0,'轻度':33,'中度':66,'重度':100},REC={'充分':0,'一般':50,'不足':100},PAIN={'无':0,'轻微':33,'明显':66,'停止训练':100};
+  const clamp=v=>Math.max(0,Math.min(100,v)),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  function dayScore(fb,diff){
+    let parts=[];
+    if(Object.prototype.hasOwnProperty.call(FAT,fb.fatigue))parts.push([FAT[fb.fatigue],2]);
+    if(fb.rsc!=''&&fb.rsc!=null&&Number.isFinite(Number(fb.rsc)))parts.push([clamp((10-Number(fb.rsc))/9*100),2]);
+    if(Object.prototype.hasOwnProperty.call(REC,fb.recovery))parts.push([REC[fb.recovery],1.5]);
+    if(Object.prototype.hasOwnProperty.call(PAIN,fb.pain))parts.push([PAIN[fb.pain],1.5]);
+    if(fb.sleep!=''&&fb.sleep!=null&&Number.isFinite(Number(fb.sleep)))parts.push([clamp((7.5-Number(fb.sleep))/2.5*100),1]);
+    if(diff!=null)parts.push([clamp(diff*30),1]);
+    if(!parts.length)return null;
+    let tw=parts.reduce((a,p)=>a+p[1],0);return Math.round(parts.reduce((a,p)=>a+p[0]*p[1],0)/tw);
+  }
+  cells.forEach(x=>x.score=dayScore(x.fb,x.diff));
+  const scored=cells.filter(x=>x.score!=null).slice(-8);
+  const idx=scored.length?Math.round(scored.reduce((a,x)=>a+x.score,0)/scored.length):null;
+  const col=v=>v==null?'var(--muted)':v<40?'var(--green)':v<70?'var(--gold)':'#ff8a7a';
+  const state=v=>v==null?['数据不足','st-none']:v<40?['状态良好','st-good']:v<70?['中度疲劳 · 注意','st-mid']:['高疲劳 · 建议减载','st-high'];
+  const sleeps=cells.map(x=>x.fb.sleep).filter(v=>v!=''&&v!=null&&Number.isFinite(Number(v))).map(Number);
+  const rscs=cells.map(x=>x.fb.rsc).filter(v=>v!=''&&v!=null&&Number.isFinite(Number(v))).map(Number);
+  const slp=avg(sleeps),rsc=avg(rscs);
+  // 静息心率：跨周取有效值
+  let hrs=[];S.cycles.forEach(cy=>cy.plan.weeks.forEach((w,wi)=>{let h=cy.weekly[wi]?.hrest;if(h!=''&&h!=null&&Number.isFinite(Number(h)))hrs.push(Number(h))}));
+  const hrNow=hrs.length?hrs[hrs.length-1]:null,hrBase=hrs.length>1?hrs[0]:null,hrUp=(hrNow!=null&&hrBase!=null)?hrNow-hrBase:null;
+  // 计数分布
+  const cnt=k=>{let o={};cells.forEach(x=>{let v=x.fb[k];if(v)o[v]=(o[v]??0)+1});return o};
+  const fatCnt=cnt('fatigue'),painCnt=cnt('pain'),recCnt=cnt('recovery');
+  const diffsAll=cells.map(x=>x.diff).filter(v=>v!=null),diffAvg=avg(diffsAll);
+  // 最近12次柱状趋势
+  const recent=cells.slice(-12);
+  const bars=recent.map(x=>`<div class=col style="height:${x.score==null?3:Math.max(3,Math.round(x.score/100*34))}px;background:${col(x.score)}" title="${esc(x.label)} 疲劳 ${x.score==null?'—':x.score}"><span>${esc(x.label)}</span></div>`).join('')||'<small class=muted>暂无</small>';
+  // 风险提示（只基于已记录数据）
+  let risks=[];
+  if((painCnt['停止训练']??0)>0)risks.push(['danger','出现「停止训练」级疼痛，建议暂停相关动作并评估伤病。']);
+  let last3=scored.slice(-3);if(last3.length>=2&&last3.reduce((a,x)=>a+x.score,0)/last3.length>70)risks.push(['danger','最近 '+last3.length+' 次疲劳指数偏高（均 '+Math.round(last3.reduce((a,x)=>a+x.score,0)/last3.length)+'），建议安排减载。']);
+  if(slp!=null&&slp<6)risks.push(['warn','平均睡眠 '+fmt(slp)+' 小时偏低，恢复可能不足。']);
+  if(diffAvg!=null&&diffAvg>0.5)risks.push(['warn','实际 RPE 平均高于计划 '+fmt(diffAvg)+'，同样重量主观更费力，注意累积疲劳。']);
+  if(hrUp!=null&&hrUp>8)risks.push(['warn','静息心率较起始上升 '+hrUp+' 次/分，留意恢复状态。']);
+  const st=state(idx);
+  const legend=Object.entries(fatCnt).map(([k,v])=>`<span>${esc(k)} <b>${v}</b></span>`).join('')||'<span>尚无主观疲劳记录</span>';
+  return `<section class="fatmon"><div class=fmhead><h2>疲劳监控</h2><span class="kicker muted">FATIGUE MONITOR</span></div>
+    <small>基于你已录入的训练反馈自动计算（指数越高越疲劳）；训练日填写「当日训练反馈」与每周填写「专项反馈」后实时更新。</small>
+    <div class=fmgrid>
+      <div class=fmcell><div class=lab>综合疲劳指数（近 ${scored.length} 次）</div><div class=val style="color:${col(idx)}">${idx==null?'—':idx}<small> /100</small></div><div class=gauge><i style="width:${idx??0}%;background:${col(idx)}"></i></div><span class="state ${st[1]}">${st[0]}</span></div>
+      <div class=fmcell><div class=lab>平均睡眠</div><div class=val>${slp==null?'—':fmt(slp)}<small> 小时</small></div><div class=lab>${sleeps.length?sleeps.length+' 次记录':'无记录'}</div></div>
+      <div class=fmcell><div class=lab>恢复评分</div><div class=val>${rsc==null?'—':fmt(rsc)}<small> /10</small></div><div class=lab>${rscs.length?rscs.length+' 次记录':'无记录'}</div></div>
+      <div class=fmcell><div class=lab>静息心率</div><div class=val>${hrNow==null?'—':hrNow}<small> 次/分</small></div><div class=lab>${hrUp!=null?(hrUp>0?'较起始 +'+hrUp:hrUp<0?'较起始 '+hrUp:'与起始持平'):'需≥2周数据'}</div></div>
+    </div>
+    <div class=lab style="margin-top:12px;font-weight:700;color:#c9d4e2">最近训练日疲劳趋势</div>
+    <div class=fmbars>${bars}</div>
+    <div class=fmlegend>${legend}</div>
+    <div class=fmrow>
+      <span>主观疲劳 <b>${Object.entries(fatCnt).map(([k,v])=>esc(k)+' '+v).join(' · ')||'—'}</b></span>
+      <span>疼痛 <b>${Object.entries(painCnt).map(([k,v])=>esc(k)+' '+v).join(' · ')||'—'}</b></span>
+      <span>训练前恢复 <b>${Object.entries(recCnt).map(([k,v])=>esc(k)+' '+v).join(' · ')||'—'}</b></span>
+      <span>RPE 偏差 <b>${diffAvg==null?'—':(diffAvg>0?'+':'')+fmt(diffAvg)}</b></span>
+    </div>
+    ${risks.length?risks.map(([lv,msg])=>`<div class="fmrisk ${lv}">${lv==='danger'?'⛔ ':'⚠ '}<b>${esc(msg)}</b></div>`).join(''):scored.length?`<div class=fmrisk>✅ <b>暂无明显疲劳风险信号，继续保持记录。</b></div>`:`<div class=fmrisk>ℹ <b>尚无足够反馈数据，请在训练日填写「当日训练反馈」、每周填写「专项反馈」后查看监控。</b></div>`}
+  </section>`}
+function weekNumFor(c,w,k,v){(S.cycles[c].weekly[w]??={})[k]=v===''?null:Number(v);save()}
+function liftWeek(l,wi,c){let best=null,ton=0,dn=0,pn=0,rp=[],ints=[],base=c.plan.baseline?.[l];each(c,(s,r,e,w,d)=>{if(w!==wi||e.lift!==l)return;pn++;if(done(r)){dn++;ton+=r.weight*r.reps;rp.push(Number(r.rpe));if(e.category==='主项'&&base)ints.push(r.weight/base*100);let v=r.weight*(1+r.reps/30);if(!best||v>best.v)best={v:v,wgt:Number(r.weight),reps:Number(r.reps),rpe:Number(r.rpe),role:s.role}}});return {pn:pn,dn:dn,ton:ton,best:best,avgRpe:rp.length?Math.round(rp.reduce((a,b)=>a+b,0)/rp.length*10)/10:null,intAvg:ints.length?Math.round(ints.reduce((a,b)=>a+b,0)/ints.length):null}}
+function coreMetrics(){let c=active();if(!c)return `<section><h2>核心监控 · 渐进超负荷 / 疲劳管理 / 弱点突破</h2><small class=muted>导入训练计划并开始记录后，此处自动汇总三大核心数据。</small></section>`;let n=c.plan.weeks.length,ov=L.map(l=>{let seq=[];for(let wi=0;wi<n;wi++){let x=liftWeek(l,wi,c);seq.push(x.best?Math.round(x.best.v*10)/10:null)}return `<span class=purpose><b>${l}</b> ${seq.map((v,i)=>`W${i+1} ${v??'—'}`).join(' → ')}</span>`}).join('');let fat={},pain={},sleep=[],bws=[];c.plan.weeks.forEach((w,wi)=>w.days.forEach((d,di)=>{let fbk=c.logs[wi+'/'+di]?.feedback??{};if(fbk.fatigue)fat[fbk.fatigue]=(fat[fbk.fatigue]??0)+1;if(fbk.pain)pain[fbk.pain]=(pain[fbk.pain]??0)+1;if(fbk.sleep!=null&&Number.isFinite(Number(fbk.sleep)))sleep.push(Number(fbk.sleep));if(fbk.bw!=null&&Number.isFinite(Number(fbk.bw)))bws.push(Number(fbk.bw))}));let recN=c.plan.weeks.reduce((a,w,wi)=>a+(c.weekly[wi]?.recovery?.length??0),0),hrs=c.plan.weeks.map((w,wi)=>c.weekly[wi]?.hrest).filter(x=>Number.isFinite(Number(x)));let wp=L.map((l,i)=>{let stuck=null;for(let wi=n-1;wi>=0;wi--){let v=c.weekly[wi]?.['stuck'+i];if(Number.isFinite(Number(v))){stuck=Number(v);break}}let flags=[];c.plan.weeks.forEach((w,wi)=>(c.weekly[wi]?.['weak'+i]??[]).forEach(x=>flags.push(x)));let cnt={};flags.forEach(x=>cnt[x]=(cnt[x]??0)+1);let top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>k+'×'+v).join('、');return `<span class=purpose><b>${l}</b> 卡点 ${stuck??'—'}kg · 弱点标记 ${flags.length}次${top?' · '+top:''}</span>`}).join('');return `<section><h2>核心监控</h2><small>渐进超负荷 · 疲劳管理 · 弱点突破 —— 自动汇总，随记录更新</small><div class="vstack"><div class="card hcard"><div class=cleft><h3>渐进超负荷</h3><small class=purpose>各主项每周最佳估算1RM（kg）</small></div><div class=cright>${ov}</div></div><div class="card hcard"><div class=cleft><h3>疲劳管理</h3><small class=purpose>每日与每周反馈客观数据</small></div><div class=cright><span class=purpose>疲劳 正常${fat['正常']??0}/轻${fat['轻度']??0}/中${fat['中度']??0}/重${fat['重度']??0} · 疼痛 无${pain['无']??0}/轻${pain['轻微']??0}/明显${pain['明显']??0}</span><span class=purpose>睡眠均值 ${sleep.length?fmt(sleep.reduce((a,b)=>a+b,0)/sleep.length)+'h':'—'} · 体重 ${bws.length?esc(bws[0])+'→'+esc(bws.at(-1))+'kg':'—'} · 每周恢复标记 ${recN}项${hrs.length?' · 静息心率 '+esc(hrs.at(-1))+'次/分':''}</span></div></div><div class="card hcard"><div class=cleft><h3>弱点突破</h3><small class=purpose>每周弱点标记与卡点重量</small></div><div class=cright>${wp}</div></div></div></section>`}
+function focusData(){let out=[];S.cycles.forEach(c=>{let weeks=c.plan.weeks.map((w,wi)=>{let f=c.weekly[wi]??{},fat={},pain={},sleep=[],bw=[];w.days.forEach((d,di)=>{let fbk=c.logs[wi+'/'+di]?.feedback??{};if(fbk.fatigue)fat[fbk.fatigue]=(fat[fbk.fatigue]??0)+1;if(fbk.pain)pain[fbk.pain]=(pain[fbk.pain]??0)+1;if(fbk.sleep!=null&&Number.isFinite(Number(fbk.sleep)))sleep.push(Number(fbk.sleep));if(fbk.bw!=null&&Number.isFinite(Number(fbk.bw)))bw.push(Number(fbk.bw))});let ov={};L.forEach(l=>{let x=liftWeek(l,wi,c);ov[l]={topWeightKg:x.best?x.best.wgt:null,bestE1rmKg:x.best?Math.round(x.best.v*10)/10:null,tonnageKg:Math.round(x.ton),setsDone:x.dn,setsPlanned:x.pn,avgActualRpe:x.avgRpe,mainLiftAvgIntensityPct:x.intAvg}});return {week:wi+1,purpose:w.purpose,overload:ov,fatigue:{dailyFatigueCounts:fat,dailyPainCounts:pain,sleepHours:sleep,avgSleepHours:sleep.length?Math.round(sleep.reduce((a,b)=>a+b,0)/sleep.length*10)/10:null,bodyweightKg:bw,weeklyRecoveryFlags:f.recovery??[],restingHr:f.hrest??null},weakPoints:L.reduce((m,l,i)=>(m[l]={flags:f['weak'+i]??[],stuckKg:f['stuck'+i]??null},m),{}),note:f.note??''}});out.push({cycleId:c.id,title:c.plan.title,baseline:c.plan.baseline,weeks:weeks})});return out}
+
+function planBlueprint(){let c=active();if(!c)return `<section><h2>计划设计思路</h2><small class=muted>导入AI训练计划后，此处客观展示计划的设计依据与模块结构。</small></section>`;let p=c.plan,cat={'主项':0,'变式':0,'辅助项':0},lift={},sets=0;p.weeks.forEach(w=>w.days.forEach(d=>d.exercises.forEach(e=>{cat[e.category]=(cat[e.category]??0)+1;lift[e.lift]=(lift[e.lift]??0)+1;sets+=e.sets.length})));let topSet=e=>e.sets.find(s=>s.role==='顶组')??e.sets[0];let weeks=p.weeks.map((w,i)=>{let k={'主项':0,'变式':0,'辅助项':0};w.days.forEach(d=>d.exercises.forEach(e=>k[e.category]++));let days=w.days.map(d=>`<div class=dayblock><div class=dayhead>${esc(d.label)} · ${esc(d.purpose)}</div>${d.exercises.map(e=>{let t=topSet(e);return `<div class=exrow><span class=cat c${e.category}>${esc(e.category)}</span><span class=exname>${esc(e.name)}</span><small>${e.sets.length}组 · 顶组 ${t.weight??'自选'}kg×${t.reps}@${t.rpe}</small></div>`}).join('')}</div>`).join('');return `<details class=weekstruct ${i===0?'open':''}><summary>W${i+1} · ${esc(w.purpose)} <small>${w.days.length}练 · 主${k['主项']}/变${k['变式']}/辅${k['辅助项']}</small></summary>${days}</details>`}).join('');let meta=`<span>周期 ${p.weeks.length} 周</span><span>每周 ${p.weeks.map(w=>w.days.length).join('/')} 练</span><span>动作 主项${cat['主项']} · 变式${cat['变式']} · 辅助${cat['辅助项']}</span><span>三大项分布 ${L.map(l=>l+(lift[l]??0)).join(' · ')}</span><span>合计 ${sets} 组</span>`;return `<section class=bpsec><h2>计划设计思路</h2><small>客观展示当前计划的设计依据与模块结构，具体内容由AI处方决定；本工具不生成、不改写处方。</small><details><summary>本周期设计依据</summary><p style="white-space:pre-wrap">${esc(p.rationale)}</p></details><div class=bpmeta>${meta}</div><b class=bptitle>周训练动作结构</b><div class=bplist>${weeks}</div></section>`}
+
+let limitDirty=false,syncSel=null;function limitInput(k,v){let n=(v===''?null:Number(v));S.profile[k]=n;if(/1RM$/.test(k))limitDirty=true;save();render()}function limitSyncTargets(){return Object.keys(syncSel||{}).filter(k=>syncSel[k]&&S.cycles[+k]).map(Number).sort((a,b)=>a-b)}
+function toggleSyncSel(ci,on){syncSel=syncSel||{};if(on)syncSel[ci]=true;else delete syncSel[ci]}
+function syncLimitsToPlans(){let changed=[],skipped=[];L.forEach(l=>{let v=S.profile[l+'1RM'];if(v!=null&&Number.isFinite(v)&&v>=0){changed.push(l)}else{skipped.push(l)}});if(!changed.length){alert('请先填写至少一项当前极限');return}let idxs=limitSyncTargets();if(!idxs.length){alert('请先勾选要同步的计划（可多选）');return}let names=idxs.map(i=>(S.cycles[i]?.plan?.title||('计划'+(i+1)))).join('、');if(!confirm('确认把首页当前极限同步到所选 '+idxs.length+' 个计划（'+names+'）？将写入这些计划的训练基线，并按比例调整其中主项/变式的处方重量；未勾选的计划不变。辅助项与已录入的训练记录不受影响。'))return;let tuned=0;idxs.forEach(ci=>{let c=S.cycles[ci];if(!c?.plan?.baseline)return;changed.forEach(l=>{let oldB=Number(c.plan.baseline[l]),newB=Number(S.profile[l+'1RM']);let ratio=(Number.isFinite(oldB)&&oldB>0&&Number.isFinite(newB))?newB/oldB:1;c.plan.baseline[l]=newB;if(ratio!==1&&Array.isArray(c.plan.weeks))c.plan.weeks.forEach(w=>(w.days||[]).forEach(d=>(d.exercises||[]).forEach(e=>{if(catOf(e)==='辅助项')return;if((e.lift||exClassify(e.name).lift)!==l)return;(e.sets||[]).forEach(pt=>{if(typeof pt.weight==='number'&&Number.isFinite(pt.weight)&&pt.weight>0){pt.weight=Math.round(pt.weight*ratio/2.5)*2.5;tuned++}})})))});});syncSel=null;limitDirty=false;save();render();alert('已将首页当前极限（'+changed.join('、')+'）同步到所选 '+idxs.length+' 个计划（'+names+'），并按比例调整了 '+tuned+' 组主项/变式处方重量，未勾选的计划保持不变'+(skipped.length?'；'+skipped.join('、')+' 未填，保留原值':''));}
+function limitEdit(){let picks=S.cycles.map((c,i)=>`<label class=chkplan><input type=checkbox ${syncSel&&syncSel[i]?'checked':''} onchange="toggleSyncSel(${i},this.checked)"> ${esc(c.plan.title||('计划'+(i+1)))}${i===S.cycles.length-1?' <small>当前</small>':''}</label>`).join('');let sync=`<div class="syncbar ${limitDirty?'pending':''}">${limitDirty?'⚠ 首页当前极限已修改，请选择要同步的计划。':'✓ 计划训练极限与首页当前极限一致。'}<div class=syncpick><b>选择要同步的计划（可多选）：</b>${picks||'<small>暂无计划，请先导入</small>'}</div><button onclick="syncLimitsToPlans()">⇅ 同步到所选计划</button><small>修改首页当前极限后，勾选要同步的计划再点此按钮确认；只会把新极限写入所选计划的训练基线（目标极限不参与同步），未勾选的计划保持不变。辅助项与已录入记录均不受影响。</small></div>`;return `<section><h2>设置三大项极限</h2><small>当前极限用于进度基准，目标极限用于进度计算；输入后自动更新进度。</small>${L.map(l=>`<div class=limrow><b>${l}</b><label>当前极限 kg<input type=number min=0 step=0.5 value="${esc(S.profile[l+'1RM']??'')}" onchange="limitInput('${l}1RM',this.value)"></label><span class=arrow>→</span><label>目标极限 kg<input type=number min=0 step=0.5 value="${esc(S.profile[l+'Goal']??'')}" onchange="limitInput('${l}Goal',this.value)"></label></div>`).join('')}${sync}</section>`}
+function home(){return `${progress3()}${fatigueMonitor()}${limitEdit()}`}
+function delCycle(ci){if(ci<0||ci>=S.cycles.length)return;let t=S.cycles[ci].plan.title;if(!confirm('删除计划「'+t+'」及其全部训练记录？删除后不列入历史统计，不可恢复。'))return;S.cycles.splice(ci,1);if(C>=S.cycles.length)C=Math.max(0,S.cycles.length-1);save();render()}
+const WKIND=[['积累',/积累|容量|基础|增肌|volume|accumul/i],['强度',/强度|峰值|peak|大重量|1RM|极限/i],['减载',/减载|恢复|deload|放松|调整|down/i],['测试',/测试|测评|模拟|比赛|test|meet/i],['技术',/技术|技巧|速度|爆发|technique|speed/i]];
+function weekKind(p){for(let [k,re] of WKIND)if(re.test(p||''))return k;return '常规'}
+// 统一读取动作归类：以存储的 e.category 为权威（导入时由 exClassify 初始化，可被手动覆盖）；老数据缺失时按名称回退判定
+function catOf(e){return (e&&['主项','变式','辅助项'].includes(e.category))?e.category:exClassify(e?.name).category}
+// 手动修改归类：写回 plan 数据并即时重渲染，所有统计/展示同步更新
+function setCat(ci,wi,di,ei,cat){
+  const e=S.cycles[ci]?.plan?.weeks[wi]?.days[di]?.exercises[ei];
+  if(!e||!['主项','变式','辅助项'].includes(cat))return;
+  e.category=cat;save();render();
+}
+function wover(c,ci){
+  const weeks=Array.isArray(c?.plan?.weeks)?c.plan.weeks:[];
+  if(!weeks.length)return '';
+  const wi=Math.max(0,Math.min(c===active()?W:0,weeks.length-1));
+  const wk=weeks[wi]||{}, days=Array.isArray(wk.days)?wk.days:[];
+  const cats=['主项','变式','辅助项'];
+  const cls=k=>k==='主项'?'m':k==='变式'?'v':'a';
+  let body=days.map((d,di)=>{
+    const ex=(Array.isArray(d.exercises)?d.exercises:[]).map((e,ei)=>{
+      const cat=catOf(e), lift=exClassify(e.name).lift;
+      const base=Number(c?.plan?.baseline?.[lift]);
+      let cpc='';
+      if((cat==='主项'||cat==='变式')&&base>0&&Array.isArray(e.sets)){const ps=e.sets.map(s=>Number(s.weight)).filter(w=>Number.isFinite(w)&&w>0).map(w=>w/base*100);if(ps.length){const lo=Math.round(Math.min(...ps)),hi=Math.round(Math.max(...ps));cpc=`<span class=expct>${lo===hi?lo+'%':lo+'–'+hi+'%'}</span>`}}
+      const pick=['主项','变式','辅助项'].map(k=>`<b class="${cls(k)} ${cat===k?'on':''}" onclick="setCat(${ci},${wi},${di},${ei},'${k}')" title="设为${k}">${k==='主项'?'主':k==='变式'?'变':'辅'}</b>`).join('');
+      return `<span class=wover-ex>${esc(e.name||'未命名动作')} ${cpc}<span class=catpick>${pick}</span><em>${esc(lift)}</em></span>`;
+    }).join('');
+    return `<div class=wover-day><b>${esc(d.label||('第'+(di+1)+'日'))}</b>${ex||'<span class=wover-hint>无动作</span>'}</div>`;
+  }).join('');
+  if(!body)body='<div class=wover-hint>本周暂无训练日数据</div>';
+  const lifts=[...L,'通用'], freq={};
+  lifts.forEach(l=>{freq[l]={};cats.forEach(k=>freq[l][k]=0)});
+  days.forEach(d=>(Array.isArray(d.exercises)?d.exercises:[]).forEach(e=>{
+    const l=exClassify(e.name).lift, k=catOf(e);
+    if(freq[l]&&freq[l][k]!==undefined)freq[l][k]++;
+  }));
+  const rows=lifts.map(l=>{
+    const f=freq[l], t=cats.reduce((s,k)=>s+f[k],0);
+    if(!t)return '';
+    return `<tr><td>${esc(l)}</td>${cats.map(k=>`<td>${f[k]||'—'}</td>`).join('')}<td class=wover-total>${t}</td></tr>`;
+  }).filter(Boolean).join('');
+  const table=rows?`<table><tr><th>归属</th>${cats.map(k=>`<th>${k}</th>`).join('')}<th>合计</th></tr>${rows}</table>`:'<div class=wover-hint>暂无动作数据</div>';
+  return `<details class=wover><summary>📋 训练动作概览 · 第${wi+1}周 <small>点击展开 · ${days.length}个训练日</small></summary><div><div class=wover-hint>展示动作编排结构（动作名 / 主项·变式强度% / 分类 / 归属），强度%按该动作归属三大项的计划重量÷训练基线计算（辅助项无对应极限不显示），用于了解各项训练频次与强度分布；分类按动作名自动判定（含三大项词=变式/主项，无关=辅助项），点击动作后的「主/变/辅」可手动改归类并同步统计，切换周导航可查看其他周。</div>${body}<div class=wover-freq><b>各项训练频次（第${wi+1}周）</b>${table}</div></div></details>`;
+}
+// 每周训练量频次：按周汇总主项/变式/辅助项的动作数与组数，便于导入后区分统计
+function volFreq(c){
+  const weeks=Array.isArray(c?.plan?.weeks)?c.plan.weeks:[];
+  if(!weeks.length)return '';
+  const cats=['主项','变式','辅助项'];
+  const cls=k=>k==='主项'?'m':k==='变式'?'v':'a';
+  const tally=w=>{
+    const t={主项:{ex:0,set:0},变式:{ex:0,set:0},辅助项:{ex:0,set:0}};
+    (Array.isArray(w?.days)?w.days:[]).forEach(d=>(Array.isArray(d.exercises)?d.exercises:[]).forEach(e=>{
+      const k=catOf(e);
+      if(!t[k])return;
+      t[k].ex++;
+      t[k].set+=(Array.isArray(e.sets)?e.sets:[]).length;
+    }));
+    return t;
+  };
+  const byWeek=weeks.map(tally);
+  const total={主项:{ex:0,set:0},变式:{ex:0,set:0},辅助项:{ex:0,set:0}};
+  cats.forEach(k=>byWeek.forEach(t=>{total[k].ex+=t[k].ex;total[k].set+=t[k].set}));
+  const cell=t=>`${t.ex}<small>${t.set}组</small>`;
+  const rows=byWeek.map((t,i)=>{
+    const sum=cats.reduce((a,k)=>a+t[k].ex,0);
+    return `<tr><td>W${i+1}</td>${cats.map(k=>`<td>${t[k].ex?cell(t[k]):'—'}</td>`).join('')}<td class=wover-total>${sum||'—'}</td></tr>`;
+  }).join('');
+  const totalRow=`<tr class=voltotal><td>整周期</td>${cats.map(k=>`<td>${total[k].ex?cell(total[k]):'—'}</td>`).join('')}<td class=wover-total>${cats.reduce((a,k)=>a+total[k].ex,0)||'—'}</td></tr>`;
+  return `<details class="wover volfreq"><summary>📈 每周训练量频次 <small>点击展开 · 共 ${weeks.length} 周 · 主项/变式/辅助项</small></summary><div><div class=wover-hint>按动作名自动判定分类（含三大项完整词=主项/变式，无关=辅助项），逐周统计三类动作数与组数，便于导入后区分统计；仅频次与容量结构，不含重量/RPE。单元格上为动作数、下为组数。</div><table><tr><th>周次</th>${cats.map(k=>`<th>${k}</th>`).join('')}<th>周合计</th></tr>${rows}${totalRow}</table></div></details>`;
+}
+// 计划数据面板：展示该计划的真实统计与关键参数（读取真实记录，不编造）
+function planData(c){
+  if(!c)return '';
+  let p=c.plan,a=stats(c),nw=p.weeks?.length??0,nd=p.weeks?.reduce((x,w)=>x+(w.days?.length||0),0)??0;
+  let ex=p.weeks?.reduce((x,w)=>x+(w.days?.reduce((y,d)=>y+(d.exercises?.length||0),0)||0),0)??0;
+  let sets=p.weeks?.reduce((x,w)=>x+(w.days?.reduce((y,d)=>y+d.exercises?.reduce((z,e)=>z+(e.sets?.length||0),0),0)||0),0)??0;
+  let pct=a.planned?Math.round(a.done/a.planned*100):0;
+  let base=L.map(l=>`${l} ${fmt(p.baseline?.[l])}kg`).join(' · ');
+  return `<details class="wover plandata"><summary>📊 此次计划数据 <small>点击展开 · 计划底端</small></summary><div class=pdatapanel><h3>📊 此次计划数据</h3><div class=pdgrid>`
+    +`<div><small>计划名称</small><b>${esc(p.title||'—')}</b></div>`
+    +`<div><small>周期目标</small><b>${esc(p.goal||'—')}</b></div>`
+    +`<div><small>周期结构</small><b>${nw} 周 · ${nd} 训练日</b></div>`
+    +`<div><small>动作/组数</small><b>${ex} 动作 · ${sets} 组</b></div>`
+    +`<div><small>训练基线</small><b>${base}</b></div>`
+    +`<div><small>完成进度</small><b>${a.done}/${a.planned} 组 · ${pct}%</b></div>`
+    +`<div><small>累计吨位</small><b>${fmt(a.ton)} kg</b></div>`
+    +`<div><small>计划编号</small><b>#${esc(c.id??'—')} · rev${c.revision??0}</b></div>`
+    +`</div><div class=pdnote>分类统计：${Object.entries(a.by).map(([k,v])=>`${k} ${v.done}/${v.planned}组`).join(' · ')||'暂无分类数据'}。数据取自真实训练记录，未录入组不计入完成。</div></details>`;
+}
+function togglePlanData(btn){let root=btn.closest('section.cal,details.calhist');if(!root)return;let det=root.querySelector('.planfoot .plandata');if(det){det.open=!det.open;if(det.open)det.scrollIntoView({block:'nearest'});return}let d=root.querySelector('.pdatapanel');if(d)d.hidden=!d.hidden}
+function calendar(){if(!S.cycles.length)return '<section>尚未导入计划。<button onclick="go(3)">导入计划</button></section>';return S.cycles.map((c,ci)=>{let cur=ci===S.cycles.length-1,body=c.plan.weeks.map((w,wi)=>{let f=c.weekly[wi]||{},a=stats(c,wi),kind=(typeof w.phase==='string'&&w.phase.trim())?w.phase.trim():weekKind(w.purpose),kc=PLAN_SPEC.standardPhases.indexOf(kind),wn=(Number.isInteger(w.week)?w.week:wi+1);if(kc<0)kc=5;return `<div class="card wk wkk${kc}"><div class=wkhead><b>W${wn}</b><span class=wkkind>${esc(kind)}周</span></div><small class=wfocus>${esc(w.purpose)}</small><div class=row>${w.days.map((d,di)=>{let r=c.logs[wi+'/'+di],n=d.exercises.reduce((a,e)=>a+e.sets.length,0),m=Object.values(r?.sets||{}).filter(done).length;return `<button class="${m===n?'done':''}" onclick="openDay(${ci},${wi},${di})">${esc(d.label)} ${m}/${n}${m===n?' ✓':''}</button>`}).join('')}</div><small>完成 ${a.done}/${a.planned}组 · ${fmt(a.ton)}kg</small><details class="fold wfb"><summary>本周专项反馈 ${fbBadge(f)}</summary>${L.map((l,i)=>`<div class=fbgroup><span class=gt>${l} ${fbNeed(f['stuck'+i])}</span>${checks([...weak[i],'疼痛','RPE偏高','RPE偏低','次数未完成','技术改善','表现稳定','热身异常沉重','后半程掉速','恢复超过48小时','负荷不足','负荷过大','卡点改善','不确定'],f['weak'+i],`weekToggle.bind(null,${wi},'weak${i}')`).replaceAll('weekToggle.bind',`weekToggleFor.bind`).replaceAll(`null,${wi},`,`null,${ci},${wi},`)}<span class=fbinput>卡点重量 kg<input type=number min=0 step=2.5 value="${esc(f['stuck'+i]??'')}" onchange="weekNumFor(${ci},${wi},'stuck${i}',this.value)"></span></div>`).join('')}<div class=fbgroup><span class=gt>整体恢复</span>${checks(['恢复良好','持续疲劳','睡眠差','生活压力大','酸痛超过72小时','缺训','食欲下降','训练动力下降','关节不适','体重下降','恢复时间延长'],f.recovery,`weekToggleFor.bind(null,${ci},${wi},'recovery')`)}</div><div class=fbgroup><span class=gt>静息心率 次/分 ${fbNeed(f.hrest)}</span><span class=fbinput><input type=number min=20 max=160 step=1 value="${esc(f.hrest??'')}" onchange="weekNumFor(${ci},${wi},'hrest',this.value)"></span></div><textarea placeholder="本周补充说明（选填）" onchange="weekNote(${ci},${wi},this.value)">${esc(f.note)}</textarea></details></div>`}).join('');let del=`<button class=delplan onclick="delCycle(${ci})">删除此计划</button>`;let rationale=c.plan.rationale?`<details class=plan-rationale><summary>💡 <b>核心设计思路</b><small>点击展开</small></summary><div>${esc(c.plan.rationale)}</div></details>`:`<details class="plan-rationale muted"><summary>💡 <b>核心设计思路</b><small>点击展开</small></summary><div>该计划未附带设计思路，可在需求码中要求 AI 生成 rationale 字段。</div></details>`;let foot=`<div class=planfoot>${rationale}${wover(c,ci)}${volFreq(c)}${planData(c)}</div>`;return cur?`<section class=cal><h2>${esc(c.plan.title)} · 当前</h2>${body}${del}${foot}</section>`:`<details class=calhist><summary>${esc(c.plan.title)} · 历史 <small>点击展开</small></summary>${body}${del}${foot}</details>`}).reverse().join('')}
+function weekToggleFor(c,w,k,v,on){toggle(S.cycles[c].weekly[w]??={},k,v,on)}function weekNote(c,w,v){(S.cycles[c].weekly[w]??={}).note=v;save()}
+function fbNeed(v){return (v===''||v==null)?'<span class=fbneed>❗未填</span>':''}
+function fbBadge(f){let n=[f['stuck0'],f['stuck1'],f['stuck2'],f.hrest].filter(v=>v===''||v==null).length;return n===0?'<span class=fbadge badge-done>✓ 已完整</span>':n===4?'<span class=fbadge badge-todo>❗ 待填 4 项</span>':`<span class="fbadge badge-part">⚠ 待补 ${n} 项</span>`}
+// 依据上一组实际表现推算下一组建议重量（RPE 自调节）：仅主项/变式，且上一组已完整录入
+function rpeAdvice(i,j){
+  if(j<=0)return null;
+  const ex=day()?.exercises?.[i];if(!ex||catOf(ex)==='辅助项')return null;
+  const prev=rec().sets[i+'/'+(j-1)],cur=ex.sets[j],pp=ex.sets[j-1];
+  if(!prev||!cur||!pp||!done(prev))return null;
+  const w=Number(prev.weight),reps=Number(prev.reps),rpe=Number(prev.rpe);
+  const nr=Number(cur.reps),tr=Number(cur.rpe),pr=Number(pp.rpe);
+  if(!(w>0&&reps>0&&rpe>=1&&rpe<=10&&nr>0&&tr>=1&&tr<=10&&Number.isFinite(pr)))return null;
+  const rir=x=>Math.max(0,Math.min(10,10-x));
+  const e1=w*(1+(reps+rir(rpe))/30);
+  let sug=e1/(1+(nr+rir(tr))/30);
+  sug=Math.round(sug/2.5)*2.5;
+  if(!(sug>0&&sug<=600))return null;
+  return {w:sug,diff:rpe-pr,tr:tr,e1:Math.round(e1*10)/10};
+}
+function adviceText(a){
+  const ok=Math.abs(a.diff)<0.5,cls=ok?'':(a.diff>0?' down':' up');
+  const word=ok?'上组达标':(a.diff>0?'上组偏高':'上组偏低');
+  return `<span class="rpeadv${cls}">⚡${word}</span>`;
+}
+// 把 RPE 建议重量写入下一组"实际重量"记录；用户手动改过(autoW=false)则不再覆盖
+function setAutoWeight(i,j,w){
+  const key=i+'/'+j,r=rec(),cur=r.sets[key];
+  if(cur&&cur.autoW===false)return false;
+  if(cur&&cur.weight===w&&cur.autoW===true)return false;
+  const nr=cur??{weight:'',reps:'',rpe:''};
+  nr.weight=w;nr.autoW=true;r.sets[key]=nr;
+  return true;
+}
+// 上一组数值变化时，刷新下一组建议，并把建议重量自动填入下一组的实际重量记录
+function refreshAdvice(i,j){
+  if(j<=0)return;
+  const ex=day()?.exercises?.[i];if(!ex||!ex.sets[j])return;
+  const a=rpeAdvice(i,j),lab=document.getElementById('adv'+i+'_'+j);
+  if(lab)lab.innerHTML=a?adviceText(a):'';
+  if(!a)return;
+  if(setAutoWeight(i,j,a.w)){
+    const inp=document.querySelector(`.loginput[data-i="${i}"][data-j="${j}"][data-k="weight"]`);
+    if(inp){inp.value=a.w;inp.setAttribute('data-auto','1');inp.setAttribute('data-autoval',a.w)}
+    save();$('daystats').innerHTML=summary(cycle(),W,D);
+  }
+}
+// 进入训练页时，对已有完成组补算后面组的自动重量
+function syncAutoWeights(){
+  if(page!==2||!S.cycles.length)return;
+  const d=day();if(!d)return;
+  d.exercises.forEach((e,i)=>e.sets.forEach((_,j)=>{if(j>0)refreshAdvice(i,j)}));
+}
+function setval(e,s,k,v){
+  const key=e+'/'+s,p=day().exercises[e].sets[s];let r=rec().sets[key];
+  if(!r){const wi=document.querySelector(`.loginput[data-i="${e}"][data-j="${s}"][data-k="weight"]`);r={weight:wi&&wi.value!==''?Number(wi.value):(p.weight??''),reps:'',rpe:''};rec().sets[key]=r}
+  r[k]=v===''?'':Number(v);
+  if(k==='weight'){r.autoW=false;const wi=document.querySelector(`.loginput[data-i="${e}"][data-j="${s}"][data-k="weight"]`);if(wi)wi.removeAttribute('data-auto')}
+  save();$('daystats').innerHTML=summary(cycle(),W,D);refreshAdvice(e,s+1);
+}function logKey(ev,el){if(ev.key!=='Enter')return;ev.preventDefault();let all=[...document.querySelectorAll('.loginput')],i=all.indexOf(el);if(i<0)return;let next=all[i+1];if(next){next.focus();next.select()}else{let t=$('fbnote');if(t){t.focus();t.scrollIntoView({block:'center'})}}}
+function copyPrev(e,s){let prev=rec().sets[e+'/'+(s-1)];if(!prev||!done(prev)){alert('上一组尚未填写完整，无法复制');return}let c=rec().sets[e+'/'+s]??={weight:'',reps:'',rpe:''};c.weight=prev.weight;c.reps=prev.reps;c.rpe=prev.rpe;c.autoW=false;save();render()}
+function fb(k,v){rec().feedback[k]=v;save();let el=document.querySelector('[data-fb="'+k+'"]');if(el){let lab=el.closest('label');if(lab){let n=lab.querySelector('.fbneed');if(n&&v!==''&&v!=null)n.remove();else if(!n&&(v===''||v==null))lab.insertAdjacentHTML('beforeend',' <span class=fbneed>❗未填</span>')}}}
+function time(k){rec()[k]=new Date().toISOString();save();render()}
+function training(){let d=day(),r=rec();return `<section class=topline><div class=hd><h2>W${W+1} · ${esc(d.label)}</h2><button onclick="go(1)">← 返回日历</button></div><div class=weeknav>${cycle().plan.weeks[W].days.map((x,i)=>`<button class="${i===D?'cur':''}" onclick="openDay(${C},${W},${i})">${esc(x.label)}</button>`).join('')}</div><div class=qs><button class="timerbtn startbtn" onclick="time('start')">▶ 开始训练</button><small>${r.start?esc(r.start.slice(11,16))+' UTC':''} ${r.end&&r.start?' · '+fmt((Date.parse(r.end)-Date.parse(r.start))/60000)+'分钟':''}</small></div><div class=focusbar>${esc(d.purpose)}</div><div class=rpehint>⚡ 主项/变式：填入上一组实际 RPE 后，下一组重量按目标 RPE 自动修正并填入实际重量（手动改过则不再覆盖）；辅助项不调节。</div></section>${d.exercises.map((e,i)=>`<div class=excard><div class=exhead><div><small>${esc(e.category)} · ${esc(e.lift)}</small><h3>${esc(e.name)}</h3><small class=purpose>${esc(e.purpose)}</small></div><div class=restbox><small>休息</small><b id="clock${i}">03:00</b><div class=restctl><select id="rest${i}">${[60,90,120,150,180,210,240,270,300].map(n=>`<option value=${n} ${n===180?'selected':''}>${n/60}分钟</option>`).join('')}</select><button onclick="rest(${i})">开始</button><button onclick="stopRest(${i})">停止</button><button onclick="resetRest(${i})">清零</button></div></div></div><div class=logthead><span>组次 / RPE</span><span>计划重量/次数</span><span>实际重量</span><span>实际次数</span><span>RPE</span></div>${e.sets.map((p,j)=>{let a=r.sets[i+'/'+j]||{},adv=j>0?rpeAdvice(i,j):null,autoOn=!!(adv&&typeof p.weight==='number'&&(a.weight===''||a.weight==null));return `<div class="logrow ${done(a)?'rowdone':''}"><span class=lgname>${done(a)?'<b class=st>✓</b> ':''}${j+1}组 ${esc(p.role)} · <b class=prpe title=预设RPE>${p.rpe}</b>${j>0?`<button class=minibtn title="复制上一组数值" onclick="copyPrev(${i},${j})">⧉</button>`:''}</span><span class=planned>${p.weight??'自选'} × <b class=preps title=计划次数>${p.reps}</b>${(()=>{let l=e.lift||exClassify(e.name).lift,bl=Number(cycle().plan.baseline?.[l]);if(!(catOf(e)!=='辅助项'&&Number.isFinite(bl)&&bl>0&&typeof p.weight==='number'&&p.weight>0))return '';let pc=Math.round(p.weight/bl*100);return `<span class=gprow>强度 ${pc}%</span>`})()}${j>0?`<span id=adv${i}_${j}>${adv?adviceText(adv):''}</span>`:''}</span>${['weight','reps','rpe'].map((k,z)=>`<input aria-label="${['实际重量','实际次数','实际RPE'][z]}" class=loginput data-i=${i} data-j=${j} data-k=${k} ${(j>0&&catOf(e)!=='辅助项'&&typeof p.weight==='number'&&k==='weight')?`data-auto=1 data-autoval=${adv?adv.w:p.weight}`:''} type=number inputmode=decimal min=${z===0?0:1} max=${z===2?10:1000} step=${z===1?1:.5} ${z===2?'list=rpelist':''} value="${esc(autoOn&&k==='weight'?adv.w:(a[k]??(k==='weight'?p.weight??'':'')))}" onchange="setval(${i},${j},'${k}',this.value)" onfocus="this.select()" onkeydown="logKey(event,this)">`).join('')}</div>`}).join('')}</div>`).join('')}<datalist id=rpelist>${[6,6.5,7,7.5,8,8.5,9,9.5,10].map(x=>`<option value=${x}>`).join('')}</datalist><div id=daystats>${summary(cycle(),W,D)}</div><section class=finishbar><h3>当日训练反馈 <small class=muted style="font-size:11px;font-weight:400">带 ❗ 为尚未填写</small></h3>${[['fatigue','疲劳程度',['正常','轻度','中度','重度']],['pain','疼痛',['无','轻微','明显','停止训练']],['quality','动作质量',['好','一般','差']],['recovery','训练前恢复',['充分','一般','不足']]].map(([k,n,opts])=>`<label>${n} ${fbNeed(r.feedback[k])}<select data-fb="${k}" onchange="fb('${k}',this.value)"><option value="">未填</option>${opts.map(x=>`<option ${r.feedback[k]===x?'selected':''}>${x}</option>`).join('')}</select></label>`).join('')}${[['sleep','睡眠 小时',24],['bw','晨起体重 kg',200],['rsc','恢复评分 1–10',10]].map(([k,n,ma])=>`<label>${n} ${fbNeed(r.feedback[k])}<input data-fb="${k}" type=number min=0 max=${ma} step=0.5 value="${esc(r.feedback[k]??'')}" onchange="fb('${k}',this.value===''?null:Number(this.value))"></label>`).join('')}<textarea id=fbnote placeholder="疼痛部位、专项技术问题及其他备注" onchange="fb('note',this.value)">${esc(r.feedback.note)}</textarea><p class=muted>出现疼痛或异常症状时停止诱发症状的动作，必要时就医。系统不自动调整计划。</p></section><div class=endbar><button class="timerbtn endbtn" onclick="time('end')">⏹ 结束训练</button></div>`}
+function stopRest(i){clearInterval(timers[i]);delete timers[i]}function resetRest(i){stopRest(i);$('clock'+i).textContent='00:00'}function rest(i){stopRest(i);let end=Date.now()+Number($('rest'+i).value)*1000;let tick=()=>{let el=$('clock'+i);if(!el){stopRest(i);return}let n=Math.max(0,Math.ceil((end-Date.now())/1000));el.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(!n)stopRest(i)};tick();timers[i]=setInterval(tick,250)}
+/* ===== APEX650 统一协议定义：需求码生成 / 导入解析 / 数据校验 / 日历渲染 共享唯一权威 ===== */
+const PLAN_SCHEMA='apex650.plan.v1', EXCHANGE_SCHEMA='apex.ai.exchange.v2';
+const PLAN_SPEC={
+  schema:PLAN_SCHEMA,
+  weekCount:{min:1,max:26,label:'周期总周数'},
+  daysPerWeek:{min:1,max:7,label:'每周计划训练天数'},
+  week:{min:1,label:'周次编号'},
+  weekCountAliases:['weekCount','totalWeeks','durationWeeks'],
+  categories:['主项','变式','辅助项'],
+  lifts:[...L,'通用'],
+  limits:{baseline:[1,600],weight:[0,600],reps:[1,100],rpe:[1,10],days:[1,7],exercises:[1,30],sets:[1,30]},
+  phaseDefault:'未分类',
+  standardPhases:['积累','强度','减载','测试','技术','常规']
+};
+// RPE 动态调节（单一数据源）：训练页按实际RPE推算下一组建议重量，JSON需求码/字段规范共用同一条规则
+const RPE_AUTOREG_RULE='【组内重量动态调节（主项/变式自动执行，辅助项不调节）】工具按上一组实际表现动态推算下一组建议重量，使下一组实际RPE逼近该组目标RPE：RIR=10−实际RPE，估算1RM=实际重量×(1+(实际次数+RIR)/30)，下一组建议重量=估算1RM/(1+(本组次数+(10−本组目标RPE))/30)，按2.5kg取整。因此每组的目标rpe必须认真填写（为主要强度约束），weight 仅为与该目标RPE相匹配的参考值；同一动作的连续组应设定清晰的目标RPE（可相同以稳定强度，或按计划递进），工具会在训练时用实际RPE自动修正后续组重量，并自动把修正后的重量填入下一组的实际重量记录（用户手动改动该组重量后不再自动覆盖）。辅助项不做此调节，其重量保持计划值。AI 输出的 weight 须与各组目标RPE及1RM比例自洽，禁止低次数组重量达到或超过1RM。每组的计划次数(reps)与预设目标RPE(rpe)是训练执行的核心字段，工具会在训练界面显著放大展示这两项，AI 必须为每一组明确给出正整数 reps 与合理的 rpe，不得省略、留空或以范围区间代替。工具对每组仅显示强度百分比（不显示基线重量数值），RPE 动态调节只简要提示上组达标/偏高/偏低、不展示建议重量数字，而是把修正后的重量直接写入下一组的实际重量记录。';
+// 统一字段规范（单一数据源）：需求码生成 / 分析数据导出 / 文档说明共用，均从 PLAN_SPEC 派生
+function buildFieldSpec(){
+  const P=PLAN_SPEC;
+  return {
+    _说明:'本工具导入训练计划时强制要求的字段规范。AI 输出的 JSON 必须与本规范完全一致（字段名、类型、嵌套层级、必填、范围、枚举），否则工具无法识别导入。',
+    交换协议:EXCHANGE_SCHEMA,
+    计划协议:PLAN_SCHEMA,
+    顶层必填:{
+      schema:{类型:'字符串',固定值:EXCHANGE_SCHEMA,说明:'交换协议，固定不变'},
+      mode:{类型:'字符串',固定值:'new'},
+      cycleId:{类型:'数字或null',说明:'照抄输入数据，不得自拟'},
+      revision:{类型:'整数',说明:'照抄输入数据，不得自拟'},
+      report:{类型:'非空字符串',说明:'分析报告'},
+      plan:{类型:'对象',说明:'训练计划，结构见 plan必填'}
+    },
+    plan必填:{
+      schema:{类型:'字符串',固定值:PLAN_SCHEMA},
+      title:{类型:'非空字符串',说明:'周期名称'},
+      goal:{类型:'非空字符串',说明:'周期目标'},
+      rationale:{类型:'非空字符串',说明:'完整核心设计思路，成段中文，不得留空或敷衍；将展示在训练日历计划表头下'},
+      weekCount:{类型:'整数',范围:[P.weekCount.min,P.weekCount.max],说明:'周期总周数，必须等于 weeks 数组的实际长度'},
+      daysPerWeek:{类型:'整数',范围:[P.daysPerWeek.min,P.daysPerWeek.max],说明:'每周计划训练天数'},
+      baseline:{类型:'对象',必含:['深蹲','卧推','硬拉'],每项类型:'数字',范围:P.limits.baseline,单位:'kg'},
+      weeks:{类型:'数组',数量范围:[P.weekCount.min,P.weekCount.max],说明:'逐周完整列出，不得省略或用...代替'}
+    },
+    weeks元素:{
+      week:{类型:'整数',起始:1,说明:'从1连续递增，不得跳号、重复或全部相同'},
+      phase:{类型:'字符串',枚举:P.standardPhases,可省略:true,省略显示:P.phaseDefault,说明:'当前周所属周期化阶段'},
+      purpose:{类型:'非空字符串',说明:'本周训练目的'},
+      days:{类型:'数组',数量范围:P.limits.days,说明:'当周所有训练日，必须完整列出'}
+    },
+    days元素:{
+      label:{类型:'非空字符串',说明:'如 周一'},
+      purpose:{类型:'非空字符串',说明:'当日目的'},
+      exercises:{类型:'数组',数量范围:P.limits.exercises,说明:'当日所有动作，必须完整列出'}
+    },
+    exercises元素:{
+      name:{类型:'非空字符串',说明:'动作名；必须用通行常规名称（如 比赛深蹲/宽握卧推/罗马尼亚硬拉/高位下拉），禁止添加过度定语、角度/握距/节奏等修饰或括号备注（错误示例：“宽握杠铃卧推（12秒离心、肘内收45度）”）。工具按动作名自动判定分类并统计频次，名称规范是区分统计的前提'},
+      purpose:{类型:'非空字符串',说明:'动作目的'},
+      lift:{类型:'枚举',枚举:P.lifts,说明:'名称含深蹲/卧推/硬拉完整词才填对应项，否则填通用；禁止单字拉/推/蹲归类'},
+      category:{类型:'枚举',枚举:P.categories,说明:'主项=纯竞技动作；变式=名称含三大项完整词的调整版；辅助项=与三大项无关(如高位下拉/腿举/面拉/臀推)，禁止按单字拉推蹲归类'},
+      sets:{类型:'数组',数量范围:P.limits.sets,说明:'全部计划组，必须完整列出'}
+    },
+    动作分类与命名规范:{
+      _说明:'本工具按【动作名称】自动判定每个动作归属(lift)与分类(category)，用于计划跟踪与每周训练量频次统计；AI 输出的动作名必须规范，否则工具会自动纠正分类',
+      命名要求:'动作名使用通行常规名称，不得添加过度定语、握距/角度/节奏/组序等修饰或括号备注；分类词（主项/变式/辅助项）由工具判定，不要在名称里自行标注',
+      主项:'纯竞技动作：深蹲/卧推/硬拉/比赛深蹲/比赛卧推/比赛硬拉/杠铃深蹲/平板卧推/杠铃硬拉',
+      变式:'名称含三大项完整词的技术调整版：宽握卧推/暂停深蹲/罗马尼亚硬拉/前蹲/架上拉/箱式深蹲等',
+      辅助项:'与三大项无关的动作：高位下拉/腿举/腿弯举/腿屈伸/面拉/坐姿划船/二头弯举/三头下压/臀推等',
+      判定铁律:'仅用“深蹲/卧推/硬拉”完整词判定，禁止按单字“拉/推/蹲”归类；高位下拉、臀推、腿举一律为辅助项',
+      辅助项安排规则:'任何辅助动作不得只安排1组——只做1组则取消该动作；保留的辅助动作每项至少2组（建议2–4组）。特殊周期(减载/测试/赛前调整周)辅助项要么取消，要么在保证每项≥2组前提下合理分配，禁止出现仅1组的孤立辅助项或大量仅1组的辅助动作'
+    },
+    sets元素:{
+      role:{类型:'非空字符串',说明:'组性质，如 顶组'},
+      weight:{类型:'数字或null',范围:P.limits.weight,说明:'重量kg；自选写 null（不要写“自选”）；数字不要加引号'},
+      reps:{类型:'整数',范围:P.limits.reps,说明:'计划次数，正整数，工具会放大展示，须逐组明确给出'},
+      rpe:{类型:'数字',范围:P.limits.rpe,说明:'预设目标RPE，为主要强度约束，工具会放大展示；多次数组重量须明显低于1RM'}
+    },
+    组内重量动态调节:{_说明:'主项/变式训练时按上一组实际RPE自动修正下一组重量并直接填入该组实际重量记录(用户手动改过则不覆盖)，工具只简要提示上组达标/偏高/偏低不显示建议数字，每组仅显示强度百分比不显示基线数值，辅助项不调节；AI只需给出合理目标rpe与匹配weight',规则:RPE_AUTOREG_RULE},
+    历史兼容字段:{weekCount别名:P.weekCountAliases,说明:'weekCount/totalWeeks/durationWeeks 任一均可，内部统一为 weekCount'},
+    可选limitTesting:{说明:'仅供说明，不影响导入',method:'1RM实测 或 亚极限测试推算',两种模式规则:'【1RM实测】单次全力试举成功的最大重量，testWeightKg=实测1RM，reps=1，estimated1RMKg=testWeightKg，无需公式。【亚极限推算】必须做组多次：用次极限重量做到接近力竭的一组，reps 为2–10的整数(严禁reps=1，单次亚极限无法推算1RM)，testWeightKg 为该组重量，atFailure 是否力竭，再按公式(如Epley:估算1RM=testWeightKg×(1+reps/30))算出 estimated1RMKg 并把公式写入 formula',items:'数组，元素含 lift/mode(1RM实测|亚极限推算)/testWeightKg/reps/atFailure/formula/estimated1RMKg'}
+  };
+}
+// ===== 动作分类统一规则（单一数据源）=====
+// 依据《力量举全书》1.3节：主项(竞技动作)=杠铃深蹲/平板卧推/杠铃硬拉；
+// 变式(专项训练动作)=名称含三大项完整词的技术微调版；辅助项(一般动作)=与三大项无关的动作。
+// 关键：必须用三大项"完整词"判断，禁止用单字"拉/推/蹲"，否则"高位下拉/臀推/腿举"会被误判为变式。
+const EX_RULES=[
+  {lift:'深蹲',kw:/深蹲|squat|前蹲|箱式蹲|箱式深蹲|哈克蹲|高杠蹲|低杠蹲|goblet|高脚杯蹲/i},
+  {lift:'卧推',kw:/卧推|bench/i},
+  {lift:'硬拉',kw:/硬拉|deadlift|架上拉|罗马尼亚|rdl/i}
+];
+// 纯竞技动作名(判为主项)；其余含三大项词的判为变式
+const EX_MAIN=/^(比赛|竞技|标准|杠铃|平板)?(深蹲|卧推|硬拉|squat|bench(\s*press)?|deadlift)$/i;
+function exClassify(name){
+  const s=String(name||'').trim();
+  for(let r of EX_RULES) if(r.kw.test(s)) return {lift:r.lift,category:EX_MAIN.test(s)?'主项':'变式'};
+  return {lift:'通用',category:'辅助项'};
+}
+const typeOf=x=>x===null?'null':Array.isArray(x)?'array':typeof x;
+const limitRange=k=>`${PLAN_SPEC.limits[k][0]}–${PLAN_SPEC.limits[k][1]}`;
+function valErr(path,got,expected,reason){throw Error(`字段 ${path}：收到 ${got}，期望 ${expected}；${reason}`)}
+function validate(p,label='plan'){
+  if(!p||typeof p!=='object'||Array.isArray(p))valErr(label,typeOf(p),'object','必须是JSON对象');
+  if(p.schema!==PLAN_SCHEMA)valErr(label+'.schema',JSON.stringify(p.schema),JSON.stringify(PLAN_SCHEMA),'训练计划协议版本不匹配');
+  ['title','goal','rationale'].forEach(k=>{let v=p[k];if(!(typeof v==='string'&&v.trim()))valErr(label+'.'+k,typeOf(v)+(typeof v==='string'?'（"'+v+'"）':''),'非空字符串','必填字段，不得留空或敷衍')});
+  if(!p.baseline||typeof p.baseline!=='object'||Array.isArray(p.baseline))valErr(label+'.baseline',typeOf(p.baseline),'object','须包含深蹲/卧推/硬拉三项初始极限');
+  L.forEach(l=>{let v=p.baseline[l];if(!(typeof v==='number'&&Number.isFinite(v)&&v>=PLAN_SPEC.limits.baseline[0]&&v<=PLAN_SPEC.limits.baseline[1]))valErr(label+'.baseline.'+l,typeOf(v)+'（'+v+'）','数字 '+limitRange('baseline'),'三大项初始极限须为数字且不加引号')});
+  if(!Number.isInteger(p.weekCount)||p.weekCount<PLAN_SPEC.weekCount.min||p.weekCount>PLAN_SPEC.weekCount.max)valErr(label+'.weekCount',typeOf(p.weekCount)+'（'+p.weekCount+'）',`整数 ${PLAN_SPEC.weekCount.min}–${PLAN_SPEC.weekCount.max}`,'周期总周数不合法');
+  if(p.daysPerWeek!==undefined&&!(Number.isInteger(p.daysPerWeek)&&p.daysPerWeek>=PLAN_SPEC.daysPerWeek.min&&p.daysPerWeek<=PLAN_SPEC.daysPerWeek.max))valErr(label+'.daysPerWeek',typeOf(p.daysPerWeek)+'（'+p.daysPerWeek+'）',`整数 ${PLAN_SPEC.daysPerWeek.min}–${PLAN_SPEC.daysPerWeek.max}`,'每周计划训练天数不合法');
+  if(p.weeks===undefined)valErr(label+'.weeks','undefined','array','缺少逐周训练计划数组 weeks');
+  if(!Array.isArray(p.weeks))valErr(label+'.weeks',typeOf(p.weeks),'array','weeks 必须是数组');
+  if(p.weeks.length<1)valErr(label+'.weeks','空数组','至少 1 周的数组','weeks 不能为空数组');
+  if(p.weeks.length>PLAN_SPEC.weekCount.max)valErr(label+'.weeks',`${p.weeks.length} 周`,`≤${PLAN_SPEC.weekCount.max} 周`,'周数超出上限');
+  if(p.weekCount!==p.weeks.length)valErr(label+'.weekCount',`${p.weekCount}`,`${p.weeks.length}`,'weekCount 与 weeks 数组实际长度不一致，以实际数组长度为准');
+  p.weeks.forEach((w,wi)=>{
+    let wp=`${label}.weeks[${wi}]`;
+    if(!w||typeof w!=='object'||Array.isArray(w))valErr(wp,typeOf(w),'object','每周必须是对象');
+    if(w.week!==undefined&&w.week!==wi+1)valErr(wp+'.week',String(w.week),String(wi+1),'week 周次编号必须按数组顺序从 1 连续递增');
+    if(!(typeof w.purpose==='string'&&w.purpose.trim()))valErr(wp+'.purpose',typeOf(w.purpose),'非空字符串','当前周训练目的必填');
+    if(!Array.isArray(w.days))valErr(wp+'.days',typeOf(w.days),'array','当周训练日数组必须是数组');
+    if(w.days.length<PLAN_SPEC.limits.days[0]||w.days.length>PLAN_SPEC.limits.days[1])valErr(wp+'.days',`${w.days.length} 天`,`${limitRange('days')} 天`,'当周训练日数量不合法');
+    w.days.forEach((d,di)=>{
+      let dp=`${wp}.days[${di}]`;
+      if(!d||typeof d!=='object'||Array.isArray(d))valErr(dp,typeOf(d),'object','训练日必须是对象');
+      ['label','purpose'].forEach(k=>{if(!(typeof d[k]==='string'&&d[k].trim()))valErr(dp+'.'+k,typeOf(d[k]),'非空字符串','训练日字段必填')});
+      if(!Array.isArray(d.exercises))valErr(dp+'.exercises',typeOf(d.exercises),'array','动作数组必须是数组');
+      if(d.exercises.length<PLAN_SPEC.limits.exercises[0]||d.exercises.length>PLAN_SPEC.limits.exercises[1])valErr(dp+'.exercises',`${d.exercises.length} 个`,`${limitRange('exercises')} 个`,'动作数量不合法');
+      d.exercises.forEach((e,ei)=>{
+        let ep=`${dp}.exercises[${ei}]`;
+        if(!e||typeof e!=='object'||Array.isArray(e))valErr(ep,typeOf(e),'object','动作必须是对象');
+        ['name','purpose'].forEach(k=>{if(!(typeof e[k]==='string'&&e[k].trim()))valErr(ep+'.'+k,typeOf(e[k]),'非空字符串','动作字段必填')});
+        if(!PLAN_SPEC.categories.includes(e.category))valErr(ep+'.category',JSON.stringify(e.category),PLAN_SPEC.categories.join('|'),'动作分类须为枚举值之一');
+        if(!PLAN_SPEC.lifts.includes(e.lift))valErr(ep+'.lift',JSON.stringify(e.lift),PLAN_SPEC.lifts.join('|'),'动作归属须为枚举值之一');
+        if(!Array.isArray(e.sets))valErr(ep+'.sets',typeOf(e.sets),'array','组数组必须是数组');
+        if(e.sets.length<PLAN_SPEC.limits.sets[0]||e.sets.length>PLAN_SPEC.limits.sets[1])valErr(ep+'.sets',`${e.sets.length} 组`,`${limitRange('sets')} 组`,'组数不合法');
+        e.sets.forEach((st,si)=>{
+          let sp=`${ep}.sets[${si}]`;
+          if(!st||typeof st!=='object'||Array.isArray(st))valErr(sp,typeOf(st),'object','组必须是对象');
+          if(!(typeof st.role==='string'&&st.role.trim()))valErr(sp+'.role',typeOf(st.role),'非空字符串','组性质必填');
+          if(!(st.weight===null||(typeof st.weight==='number'&&Number.isFinite(st.weight)&&st.weight>=PLAN_SPEC.limits.weight[0]&&st.weight<=PLAN_SPEC.limits.weight[1])))valErr(sp+'.weight',typeOf(st.weight)+'（'+st.weight+'）','null 或数字 '+limitRange('weight'),'自选重量写 null，不得加引号或写"自选"');
+          if(!(Number.isInteger(st.reps)&&st.reps>=PLAN_SPEC.limits.reps[0]&&st.reps<=PLAN_SPEC.limits.reps[1]))valErr(sp+'.reps',typeOf(st.reps)+'（'+st.reps+'）','整数 '+limitRange('reps'),'次数须为整数');
+          if(!(typeof st.rpe==='number'&&Number.isFinite(st.rpe)&&st.rpe>=PLAN_SPEC.limits.rpe[0]&&st.rpe<=PLAN_SPEC.limits.rpe[1]))valErr(sp+'.rpe',typeOf(st.rpe)+'（'+st.rpe+'）','数字 '+limitRange('rpe'),'RPE 为主要约束，须为 1–10 数字');
+        });
+      });
+    });
+  });
+  return p
+}
+function locked(c,w,d){let r=c.logs[w+'/'+d];return !!(r&&(r.start||r.end||Object.keys(r.sets||{}).length||Object.keys(r.feedback||{}).length))}
+function exchange(x){if(x.schema!=='apex.ai.exchange.v2'||!['new','patch','report'].includes(x.mode)||typeof x.report!=='string')throw Error('交换格式无效');if(x.mode==='new'){validate(x.plan);let c=active();if(x.cycleId!==(c?.id??null)||x.revision!==(c?.revision??0))throw Error('来源周期或版本不匹配，请重新导出');if(!x.report.trim())throw Error('缺少分析报告');return x}let c=active();if(!c||x.cycleId!==c.id||x.revision!==(c.revision??0))throw Error('周期或版本不匹配，请重新导出');if(x.mode==='patch'){if(!Array.isArray(x.changes)||!x.changes.length)throw Error('缺少修改项');let p=clone(c.plan),seen=new Set();for(let z of x.changes){let k=z.week+'/'+z.day;if(!Number.isInteger(z.week)||!Number.isInteger(z.day)||!p.weeks[z.week]?.days[z.day]||seen.has(k)||locked(c,z.week,z.day))throw Error('训练日不存在、重复或已有记录：'+k);seen.add(k);p.weeks[z.week].days[z.day]=z.dayPlan}validate(p)}return x}
+
+function extractJSON(t){t=(t||'').trim();if(!t)throw Error('内容为空，请粘贴AI输出');
+  let tryParse=s=>{try{return JSON.parse(s)}catch(e){return undefined}};
+  let clean=s=>s.replace(/^\uFEFF/,'').replace(/,(\s*[}\]])/g,'$1');// 去BOM与尾逗号
+  let direct=tryParse(clean(t));if(direct!==undefined)return direct;
+  let blocks=[...t.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)];for(let b of blocks){let o=tryParse(clean(b[1].trim()));if(o!==undefined)return o}
+  // 花括号配对扫描：从每个{开始找匹配的}，跳过字符串内的括号
+  for(let st=t.indexOf('{');st>=0;st=t.indexOf('{',st+1)){let dep=0,inStr=false,esc=false;for(let i=st;i<t.length;i++){let ch=t[i];if(inStr){if(esc)esc=false;else if(ch==='\\')esc=true;else if(ch==='"')inStr=false;continue}if(ch==='"'){inStr=true;continue}if(ch==='{')dep++;else if(ch==='}'){dep--;if(dep===0){let o=tryParse(clean(t.slice(st,i+1)));if(o!==undefined)return o;break}}}}
+  throw Error('未识别到有效JSON，请粘贴AI输出的完整JSON对象或代码块')
+}
+// 周数识别：以 plan.weeks.length 为唯一权威；递归兜底嵌套 weeks；兼容历史周数字段
+function findWeeks(o,depth){
+  if(!o||typeof o!=='object'||(depth||0)>4)return null;
+  if(Array.isArray(o.weeks))return o.weeks;
+  for(let k of ['plan','训练计划','新计划','处方','data','result']){
+    if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])){let w=findWeeks(o[k],(depth||0)+1);if(w)return w}
+  }
+  return null
+}
+function normalizeWeeks(p){
+  weekNotices=[];
+  if(!p||typeof p!=='object')return;
+  let found=findWeeks(p);
+  if(found&&(!Array.isArray(p.weeks)||!p.weeks.length)){
+    p.weeks=found;
+    weekNotices.push('weeks 数组位于嵌套结构中，已自动提升到 plan.weeks');
+  }
+  if(!Array.isArray(p.weeks)||!p.weeks.length)return;
+  const actual=p.weeks.length;
+  let declared=[];
+  PLAN_SPEC.weekCountAliases.forEach(k=>{
+    if(p[k]!==undefined&&p[k]!==null&&String(p[k]).trim()!==''){
+      let n=Number(p[k]);if(Number.isFinite(n))declared.push({k,n:Math.round(n)});
+    }
+  });
+  declared.forEach(d=>{
+    if(d.n!==actual)weekNotices.push(`${d.k}（${d.n}）与 weeks 数组实际 ${actual} 周不一致，已按实际的 ${actual} 周为准`);
+    p[d.k]=actual;
+  });
+  if(!declared.length)weekNotices.push('未检测到显式周数字段，已按 weeks 数组长度自动补全 weekCount='+actual);
+  p.weekCount=actual;
+  PLAN_SPEC.weekCountAliases.forEach(k=>{if(k!=='weekCount'&&p[k]!==undefined)p[k]=actual});
+  let counts={};
+  p.weeks.forEach(w=>{let n=(w&&Array.isArray(w.days))?w.days.length:0;if(n)counts[n]=(counts[n]||0)+1});
+  let best=null,bn=0;Object.entries(counts).forEach(([n,c])=>{if(c>bn){bn=c;best=Number(n)}});
+  if(best&&(!Number.isInteger(p.daysPerWeek)||p.daysPerWeek<1||p.daysPerWeek>7))p.daysPerWeek=best;
+  p.weeks.forEach((w,i)=>{
+    if(!w||typeof w!=='object')return;
+    w.week=i+1;
+    if(typeof w.phase!=='string'||!w.phase.trim())w.phase=PLAN_SPEC.phaseDefault;
+    if(Array.isArray(w.days))w.dayCount=w.days.length;
+  });
+}
+// 自动修复AI不规范输出，尽力转换成工具可读的 exchange v2 格式
+function repair(x){
+  if(!x||typeof x!=='object'||Array.isArray(x))throw Error('AI输出不是JSON对象');
+  // 情形A：AI把整个需求码原样返回（含 JSON结构模板 / 输出格式要求）
+  if(x['JSON结构模板']&&typeof x['JSON结构模板']==='object')x=JSON.parse(JSON.stringify(x['JSON结构模板']));
+  else if(x['训练计划']&&typeof x['训练计划']==='object')x=JSON.parse(JSON.stringify(x['训练计划']));
+  // 情形B：AI用中文键包裹
+  if(x.schema!=='apex.ai.exchange.v2')for(let k of ['训练处方','新计划','处方','plan','data','result']){if(x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k])&&(x[k].weeks||x[k].schema)){x=JSON.parse(JSON.stringify(x[k]));break}}
+  let c=active();
+  // 强制顶层字段——生成新计划时以当前周期为准，避免 cycleId/revision 抄错导致失败
+  x.schema='apex.ai.exchange.v2';x.mode='new';x.cycleId=c?.id??null;x.revision=c?.revision??0;
+  if(typeof x.report!=='string'||!x.report.trim())x.report=(typeof x['分析报告']==='string'&&x['分析报告'].trim())?x['分析报告']:'AI 生成的训练处方（分析报告见对话）';
+  // plan 若被摊平到顶层，则整体作为 plan
+  if(!x.plan||typeof x.plan!=='object'||Array.isArray(x.plan)){let flat=JSON.parse(JSON.stringify(x));x.plan=flat;}
+  let p=x.plan;p.schema=PLAN_SCHEMA;
+  // 递归兜底：weeks 可能被 AI 嵌套在更深层（如 plan.plan.weeks）
+  if(!Array.isArray(p.weeks)||!p.weeks.length){let f=findWeeks(p);if(f)p.weeks=f;}
+  // 精确错误提示：明确字段路径 / 收到类型 / 期望类型 / 原因
+  if(p.weeks===undefined)valErr('plan.weeks','undefined','array','缺少逐周训练计划数组 weeks，请要求 AI 完整输出 weeks 数组');
+  if(!Array.isArray(p.weeks))valErr('plan.weeks',typeOf(p.weeks),'array','weeks 必须是数组');
+  if(!p.weeks.length)valErr('plan.weeks','空数组','至少 1 周的数组','weeks 不能为空数组');
+  for(let k of ['title','goal','rationale'])if(typeof p[k]!=='string'||!p[k].trim())p[k]='（AI未填写：'+k+'）';
+  // baseline 三项：数字字符串转数字，非法值补默认
+  p.baseline=p.baseline||{};let bl={深蹲:170,卧推:135,硬拉:195};let alias={'深蹲':['深蹲','squat','sq','蹲'],'卧推':['卧推','bench','bp','推'],'硬拉':['硬拉','deadlift','dl','拉']};
+  L.forEach(l=>{let v=p.baseline[l];if(v===undefined||v===null){for(let a of alias[l]){if(p.baseline[a]!==undefined){v=p.baseline[a];break}}}let n=typeof v==='number'?v:parseFloat(String(v).replace(/[^\d.\-]/g,''));p.baseline[l]=(Number.isFinite(n)&&n>=PLAN_SPEC.limits.baseline[0]&&n<=PLAN_SPEC.limits.baseline[1])?n:bl[l]});
+  const num=(v,d,a,b)=>{let n=typeof v==='number'?v:parseFloat(String(v??'').replace(/[^\d.\-]/g,''));return Number.isFinite(n)&&n>=a&&n<=b?n:d};
+  const lift=v=>{let s=String(v||'');if(/深蹲|squat|蹲/i.test(s))return '深蹲';if(/卧推|bench|推/i.test(s))return '卧推';if(/硬拉|deadlift|拉/i.test(s))return '硬拉';return '通用'};
+  const cat=v=>{let s=String(v||'');if(/主/.test(s))return '主项';if(/变|辅助|accessory/i.test(s))return '变式';return '辅助项'};
+  p.weeks=p.weeks.slice(0,PLAN_SPEC.weekCount.max).map(w=>{w=w&&typeof w==='object'?w:{};if(typeof w.purpose!=='string'||!w.purpose.trim())w.purpose='训练周';
+    let days=Array.isArray(w.days)?w.days:[];w.days=days.slice(0,PLAN_SPEC.limits.days[1]).map(d=>{d=d&&typeof d==='object'?d:{};if(typeof d.label!=='string'||!d.label.trim())d.label='训练日';if(typeof d.purpose!=='string'||!d.purpose.trim())d.purpose='训练';
+      let exs=Array.isArray(d.exercises)?d.exercises:[];d.exercises=exs.slice(0,PLAN_SPEC.limits.exercises[1]).map(e=>{e=e&&typeof e==='object'?e:{};if(typeof e.name!=='string'||!e.name.trim())e.name='动作';if(typeof e.purpose!=='string'||!e.purpose.trim())e.purpose='训练';{let _x=exClassify(e.name);e.lift=_x.lift;e.category=_x.category;}
+        let sets=Array.isArray(e.sets)?e.sets:[];e.sets=sets.slice(0,PLAN_SPEC.limits.sets[1]).map(s=>{s=s&&typeof s==='object'?s:{};if(typeof s.role!=='string'||!s.role.trim())s.role='工作';s.weight=(s.weight===null||s.weight===''||/自选|自选重量/i.test(String(s.weight)))?null:num(s.weight,0,0,600);s.reps=Math.round(num(s.reps,5,1,100));s.rpe=num(s.rpe,7,1,10);return s});
+        if(!e.sets.length)e.sets=[{role:'工作',weight:null,reps:5,rpe:7}];return e});
+      if(!d.exercises.length)d.exercises=[{name:'动作',purpose:'训练',lift:'通用',category:'辅助项',sets:[{role:'工作',weight:null,reps:5,rpe:7}]}];return d});
+    if(!w.days.length)w.days=[{label:'周一',purpose:'训练',exercises:[{name:'动作',purpose:'训练',lift:'通用',category:'辅助项',sets:[{role:'工作',weight:null,reps:5,rpe:7}]}]}];return w});
+  normalizeWeeks(p);
+  return x
+}
+async function copyText(t){try{await navigator.clipboard.writeText(t);alert('已复制')}catch(e){alert('请长按文本手动复制')}}
+const LIMIT_TEST_RULE='如输出中包含 limitTesting，此为硬性条线要求（违反将无法通过导入校验）：mode="1RM实测" 时 reps=1、estimated1RMKg=testWeightKg、formula 留空；mode="亚极限推算" 必须做组多次，reps 为 2–10 的整数且严禁 reps=1（单次亚极限重量代入公式只会得到约等于该重量的值，无法推算1RM），须按公式（如 Epley：估算1RM=testWeightKg×(1+reps/30)）算出 estimated1RMKg 并写入 formula，atFailure 标记该组是否做到力竭。';
+const FORMAT_DOC=`【硬性要求】只输出一个纯JSON对象，不要任何解释文字、不要用\`\`\`代码块包裹、不要留任何【占位符】或示例说明文字。cycleId 和 revision 必须原样照抄"输入数据"里的值，不得改动、不得自拟。所有数字字段必须是JSON数字（如 180、5、8），绝对不要加引号（错误示例："180"）。report 为非空的分析报告字符串。mode固定为"new"。
+【顶层结构】{"schema":"apex.ai.exchange.v2","mode":"new","cycleId":<照抄>,"revision":<照抄>,"report":"<分析报告>","plan":{...}}
+【plan字段（字段名与类型必须严格一致，缺一不可）】
+- schema：字符串，固定 "${PLAN_SCHEMA}"
+- title：非空字符串，周期名称
+- goal：非空字符串，周期目标
+- rationale：非空字符串，完整的核心设计思路（见下方专项要求，禁止敷衍）
+- weekCount：${PLAN_SPEC.weekCount.min} 到 ${PLAN_SPEC.weekCount.max} 之间的整数，周期总周数，必须等于 weeks 数组的实际长度
+- daysPerWeek：${PLAN_SPEC.daysPerWeek.min} 到 ${PLAN_SPEC.daysPerWeek.max} 之间的整数，每周计划训练天数
+- baseline：{"深蹲":数字,"卧推":数字,"硬拉":数字}，单位kg，每项必须在 ${limitRange('baseline')} 之间
+- weeks：逐周训练计划数组，长度 ${PLAN_SPEC.weekCount.min} 到 ${PLAN_SPEC.weekCount.max}，必须逐周完整列出全部周次，不得省略、不得用"..."代替
+【周期长度由AI自主决定】不要固定为10周或12周。请根据训练数据、目标期限、训练经验与恢复能力，自主决定合理的周期长度（${PLAN_SPEC.weekCount.min}–${PLAN_SPEC.weekCount.max}周），并在 rationale 中明确说明选择该长度的依据。weekCount 必须与实际输出的 weeks 数组长度完全一致。
+【核心设计思路（rationale，必填重点）】rationale 必须是一段具体、完整的"核心设计思路"，不得省略、留空或敷衍成一句话。内容须说明：①为何选择该周期长度；②周期化策略与周次安排逻辑；③容量、强度、频率如何分配及递进方式；④减载周的安排与依据；⑤针对三大项的渐进超负荷路径；⑥疲劳管理与恢复策略；⑦结合训练数据指出的弱点及突破方案；⑧主项/变式各组目标RPE的设定依据及按实际RPE逐组动态调节重量的思路。该段会直接展示在训练日历的计划表头下，务必写成可直接阅读的成段中文说明。
+【weeks 每个元素（字段名严格一致）】
+- week：从1开始连续递增的整数周次编号（第1周=1、第2周=2……），不得重复、不得跳号、不得全部相同
+- phase：当前周所属周期化阶段字符串，如"积累|强度|减载|测试|技术"；该字段可省略，省略时工具显示"未分类"，不影响导入
+- purpose：非空字符串，本周训练目的
+- days：当周训练日数组，含 ${PLAN_SPEC.limits.days[0]} 到 ${PLAN_SPEC.limits.days[1]} 个训练日，必须完整列出当周所有训练日
+【每日】{"label":"周一","purpose":"<当日目的>","exercises":[动作,...]}，动作必须完整列出，不得省略。
+【每动作】{"name":"<动作名>","purpose":"<动作目的>","lift":"深蹲|卧推|硬拉|通用","category":"主项|变式|辅助项","sets":[组,...]}；lift 和 category 只能取给定枚举值之一，不要自造词；sets 必须包含全部计划组。【动作命名规范（必遵守）】name 必须用通行常规名称（如 比赛深蹲/宽握卧推/罗马尼亚硬拉/高位下拉），禁止添加过度定语、握距/角度/节奏/组序等修饰或括号备注（错误示例：“宽握杠铃卧推（12秒离心、肘内收45度）”），也不要把分类词写进名称；工具按动作名自动判定分类并统计每周训练量频次，名称规范是区分统计的前提。【动作分类硬性规则（必须遵守，否则工具会自动纠正）】category 严格按动作名称判定：主项=纯竞技动作(深蹲/卧推/硬拉/比赛深蹲/比赛卧推/比赛硬拉/杠铃深蹲/平板卧推/杠铃硬拉)；变式=名称含三大项完整词的调整版(如宽握卧推、暂停深蹲、罗马尼亚硬拉、前蹲、架上拉)；辅助项=与三大项无关的动作(如高位下拉、腿举、腿弯举、腿屈伸、面拉、坐姿划船、二头弯举、三头下压、臀推)。禁止按单字"拉/推/蹲"归类——高位下拉、臀推、腿举属于辅助项，不得标成变式。lift 同理：仅当名称含三大项完整词才填深蹲/卧推/硬拉，否则填通用。【辅助项安排规则（必须遵守）】辅助项用于补强弱点与均衡发展，不得零散堆砌：任何一个辅助动作都不得只安排 1 组——若某辅助动作只做 1 组则直接取消该动作；保留的辅助动作每项至少 2 组（建议 2–4 组）。特殊周期（减载周、测试周、赛前调整周等）中辅助项要么取消，要么在保证每项≥2组的前提下合理分配到各训练日，禁止出现只安排 1 组的孤立辅助项，也禁止在同一天塞入大量仅 1 组的辅助动作。
+【每组】{"role":"<组性质>","weight":数字或null,"reps":${limitRange('reps')}之间的整数,"rpe":${limitRange('rpe')}之间的数字}；weight 自选时写 null（不要写"自选"）；reps 必须是整数；rpe 必须是数字。
+【强度约束优先级】目标 RPE 是训练处方的主要强度约束，重量仅为辅助参考值：先用目标 RPE 确定该组强度，再给出对应重量。重量必须与该动作当前1RM保持合理比例——多次数组（如5次及以上）的重量必须明显低于1RM，禁止使用达到或超过当前1RM的重量安排多次数训练组；示例重量仅示意，实际按RPE与1RM比例填写。
+${RPE_AUTOREG_RULE}
+【可选 limitTesting】{"method":"<1RM实测|亚极限测试推算>","note":"<说明>","items":[{"lift":"深蹲|卧推|硬拉","mode":"<1RM实测|亚极限推算>","testWeightKg":数字,"reps":整数,"atFailure":true/false,"formula":"<公式字符串>","estimated1RMKg":数字}]}，仅供说明，不影响导入。【极限测试两种模式（必须区分，禁止混用）】① mode="1RM实测"：单次全力试举成功的最大重量，testWeightKg 即实测1RM，reps 固定为 1，estimated1RMKg 等于 testWeightKg，无需公式(formula 可留空字符串)。② mode="亚极限推算"：【必须做组、多次重复才能推算极限】用次极限重量做到接近力竭的一组，testWeightKg 为该组重量，reps 为该组完成的次数且必须是 2–10 的整数（严禁 reps=1——单次亚极限重量代入公式只会得到约等于该重量的值，无法推算1RM，绝不允许），atFailure 表示该组是否做到力竭(RPE≈10)；再按公式推算 estimated1RMKg，如 Epley：估算1RM=testWeightKg×(1+reps/30)，公式字符串写入 formula。简言之：亚极限推算=“一个次极限重量做多次并推算”，单次测试不能用于推算极限；若只能测单次，请改用 mode="1RM实测"。`;
+
+function aiTemplate(){
+  let c=active(),b=c?.plan?.baseline??{深蹲:170,卧推:135,硬拉:195};
+  // 示例重量一律低于当前1RM（主项顶组约70%，变式约58%），避免"超1RM多次数"的不合理示例
+  // 主项/变式给出连续两组相同目标RPE，便于工具按实际RPE逐组动态调节重量
+  const r1=x=>Math.round(x/2.5)*2.5;
+  let set=(w,r,rpe,role)=>({role:role||'顶组',weight:w,reps:r,rpe:rpe});
+  let whDays=[
+    {label:'周一',purpose:'【下肢主项日】',exercises:[
+      {name:'比赛深蹲',purpose:'【动作目的】',lift:'深蹲',category:'主项',sets:[set(r1(b.深蹲*0.70),5,8),set(r1(b.深蹲*0.70),5,8,'工作')]},
+      {name:'暂停深蹲',purpose:'【动作目的】',lift:'深蹲',category:'变式',sets:[set(r1(b.深蹲*0.58),4,7),set(r1(b.深蹲*0.58),4,7,'工作')]},
+      {name:'腿举',purpose:'【动作目的】',lift:'通用',category:'辅助项',sets:[set(r1(b.深蹲*0.90),10,8),set(r1(b.深蹲*0.90),10,8,'工作')]}
+    ]},
+    {label:'周三',purpose:'【上肢主项日】',exercises:[
+      {name:'平板卧推',purpose:'【动作目的】',lift:'卧推',category:'主项',sets:[set(r1(b.卧推*0.70),5,8),set(r1(b.卧推*0.70),5,8,'工作')]}
+    ]}
+  ];
+  let weeks=[];
+  // 模板仅示意结构：完整周期须由AI按实际需求输出全部周次，不得照抄为固定周数
+  for(let i=0;i<2;i++)weeks.push({week:i+1,phase:i===1?'减载':'积累',purpose:'【第'+(i+1)+'周训练目的】',days:clone(whDays)});
+  return {schema:EXCHANGE_SCHEMA,mode:'new',cycleId:c?.id??null,revision:c?.revision??0,
+    report:'【在此填写你对三大核心的分析结论：①渐进超负荷 ②疲劳管理 ③弱点突破，以及据此重新设计周期的完整依据；并说明为何选择该周期长度】',
+    plan:{schema:PLAN_SCHEMA,title:'【周期名称】',goal:'【周期目标】',
+      rationale:'【核心设计思路（必填成段中文，禁止敷衍）：①为何选择该周期长度；②周期化策略与周次安排逻辑；③容量、强度、频率的分配与递进方式；④减载周安排与依据；⑤三大项渐进超负荷路径；⑥疲劳管理与恢复策略；⑦结合训练数据的弱点及突破方案；⑧主项/变式各组目标RPE的设定依据与按实际RPE动态调节重量的思路。此段将展示在训练日历表头下】',
+      weekCount:weeks.length,daysPerWeek:2,baseline:{深蹲:b.深蹲,卧推:b.卧推,硬拉:b.硬拉},weeks:weeks},
+    limitTesting:{method:'【1RM实测 或 亚极限测试推算】',note:'【说明测试方案与依据。注意：亚极限推算必须做组多次(reps≥2)，禁止用单次测试推算极限】',items:L.map(l=>({lift:l,mode:'【1RM实测 / 亚极限推算】',testWeightKg:null,reps:'【1RM实测填1；亚极限推算填该组完成次数2–10的整数，严禁填1】',atFailure:true,formula:'【亚极限推算写公式，如 Epley：估算1RM=testWeightKg×(1+reps/30)；1RM实测留空】',estimated1RMKg:null}))}
+  }
+}
+function showTemplate(){let t=JSON.stringify(aiTemplate(),null,2);$('tplbox').innerHTML='<textarea id=tplout readonly style="min-height:280px"></textarea><button class=primary onclick="copyTpl()">复制标准格式模板</button>';$('tplout').value=t;$('tplbox').scrollIntoView({block:'nearest'})}
+function copyTpl(){copyText($('tplout').value)}
+function preview(){try{pending=exchange(repair(extractJSON($('import').value)));let x=pending;if(x.mode!=='new')throw Error('本入口需要完整新处方（mode=new），报告或局部修改不会生成新计划');$('preview').innerHTML=`<div class=card><h3>${esc({new:'新周期',patch:'局部修订',report:'仅分析报告'}[x.mode])}</h3><p style="white-space:pre-wrap">${esc(x.report)}</p>${weekNotices.length?'<p class=warn>周数识别提示：'+esc(weekNotices.join('；'))+'。已按 weeks 数组实际 '+x.plan.weeks.length+' 周导入。</p>':''}${x.mode==='new'?difference(x.plan)+planView(x.plan):x.mode==='patch'?x.changes.map(z=>`<details><summary>第${z.week+1}周 · 第${z.day+1}日</summary><pre style="white-space:pre-wrap">${esc(JSON.stringify({原安排:active().plan.weeks[z.week].days[z.day],新安排:z.dayPlan},null,2))}</pre></details>`).join(''):''}<button class=primary onclick="acceptPlan()">确认导入</button></div>`}catch(e){pending=null;$('preview').textContent='导入失败：'+e.message}}
+function acceptPlan(){if(!pending)return;try{let x=exchange(pending.schema?pending:{schema:'apex.ai.exchange.v2',...pending});if(!confirm('确认导入？已有训练记录不会覆盖。'))return;if(x.mode==='new'){S.cycles.push({id:Date.now(),plan:clone(x.plan),originalPlan:clone(x.plan),profile:clone(S.profile),logs:{},weekly:{},revision:0,reports:x.report?[{at:new Date().toISOString(),text:x.report}]:[],imported:new Date().toISOString()})}else{let c=active();c.reports??=[];c.reports.push({at:new Date().toISOString(),text:x.report});if(x.mode==='patch'){c.originalPlan??=clone(c.plan);c.revisions??=[];c.revisions.push({at:new Date().toISOString(),before:clone(c.plan),changes:clone(x.changes),report:x.report});for(let z of x.changes)c.plan.weeks[z.week].days[z.day]=clone(z.dayPlan);c.revision=(c.revision??0)+1}}pending=null;save();go(3)}catch(e){alert(e.message)}}
+function planView(p){return `<details><summary>本周期设计依据</summary><p>${esc(p.rationale)}</p></details>${p.weeks.map((w,i)=>`<details><summary>W${i+1} · ${esc(w.purpose)}</summary>${w.days.map(d=>`<h3>${esc(d.label)}</h3><p>${esc(d.purpose)}</p>${d.exercises.map(e=>`<p>${esc(e.category)} · ${esc(e.name)}：${e.sets.map(s=>`${esc(s.role)} ${s.weight??'自选'}kg×${s.reps}@${s.rpe}`).join('；')}<br><small>${esc(e.purpose)}</small></p>`).join('')}`).join('')}</details>`).join('')}`}
+function difference(p){let c=active();if(!c)return '<p>初始处方</p>';let sig=p=>JSON.stringify(p.weeks.map(w=>w.days.map(d=>[d.label,d.exercises.map(e=>[e.name,e.lift,e.category,e.sets.map(s=>[s.weight,s.reps,s.rpe])])])));let count=p=>L.map(l=>l+' '+fmt(p.weeks.reduce((n,w)=>n+w.days.reduce((m,d)=>m+d.exercises.filter(e=>e.lift===l&&e.category!=='辅助项').reduce((a,e)=>a+e.sets.length,0),0),0)/p.weeks.length)+'组/周').join(' · ');return `<p class=warn>${sig(c.plan)===sig(p)?'新旧实际处方相同，请核实AI是否有意维持。':'新旧处方存在差异。'}</p><p>原 ${c.plan.weeks.length}周：${count(c.plan)}<br>新 ${p.weeks.length}周：${count(p)}</p>`}
+function planPage(){return `<section class=flow><h2>AI 自主处方协同</h2><p>网页只记录、统计、校验和执行。AI独立分析并重新设计完整周期，确认导入后开启新周期，历史记录保留。</p><div class=flowstep><b>① 导出训练数据给 AI 分析（JSON 码）</b><small>导出纯训练数据 JSON 码（含三大核心结构化数据），复制或下载后上传给 AI 分析。cycleId / revision 已按当前周期填好。</small><button class=primary onclick="exportAnalysis()">生成分析数据 JSON 码</button><div id=scopebox style="display:none"></div><div id=exportbox></div></div><div class=flowstep><b>② 输入需求生成需求码（需求 + JSON 格式）</b><small>手动输入你希望 AI 完成的需求，点击生成后自动附上工具可识别的 JSON 输出格式与结构模板，一并复制给 AI，确保回填能被识别。</small><textarea id=needInput placeholder="在此输入你的需求，例如：请根据训练数据重新设计12周周期，重点加强深蹲底部力量..."></textarea><button class=primary onclick="genNeed()">生成需求码</button><div id=needbox></div></div><div class=flowstep><b>③ 导入 AI 完整训练处方</b><textarea id=import placeholder="粘贴AI返回的完整JSON"></textarea><label>或选择JSON文件 <input type=file accept=".json,.txt" onchange="readPrescription(this)"></label><button class=primary onclick="preview()">校验并预览</button><div id=preview></div></div><details><summary>字段规范（随需求码一起附送）</summary><pre style="white-space:pre-wrap">${esc(FORMAT_DOC)}</pre></details><section class=datamgr><h2>数据管理</h2><small class=muted>记录仅保存在本机浏览器。换设备、清缓存前请导出备份，避免数据丢失。</small><div class=databtns><button class=primary onclick="download('APEX-AI-backup.json',S)">⬇ 导出完整备份</button><label class=btnlabel>⬆ 从备份恢复<input type=file accept=".json" onchange="restore(this)"></label><button class=stop onclick="clearCycle()">清空当前周期记录</button></div></section></section>`}
+async function readPrescription(el){try{$('import').value=await el.files[0].text();preview()}catch(e){alert(e.message)}}
+function evidence(c){return c.plan.weeks.map((w,wi)=>{let by={};each(c,(p,r,e,x,d)=>{if(x!==wi)return;let k=e.lift+' / '+e.category,b=by[k]??={planned:0,completed:0,recorded:0,tonnageKg:0,rpePairs:[],intensitySamples:[]};b.planned++;if(r)b.recorded++;if(done(r)){b.completed++;b.tonnageKg+=r.weight*r.reps;b.rpePairs.push({target:p.rpe,actual:r.rpe});if(e.category==='主项'&&c.plan.baseline[e.lift])b.intensitySamples.push(r.weight/c.plan.baseline[e.lift]);}});return {week:wi+1,purpose:w.purpose,load:by,weeklyFeedback:c.weekly[wi]??null,dailyFeedback:w.days.map((d,di)=>({day:di,label:d.label,feedback:c.logs[wi+'/'+di]?.feedback??null,start:c.logs[wi+'/'+di]?.start??null,end:c.logs[wi+'/'+di]?.end??null}))}})}
+function compactData(only=null){
+ const clean=o=>Object.fromEntries(Object.entries(o??{}).filter(([k,v])=>v!=null&&v!==''&&(!Array.isArray(v)||v.length)));
+ const avg=a=>a.length?fmt(a.reduce((x,y)=>x+y,0)/a.length):null;
+ const idxs=only==null?S.cycles.map((_,i)=>i):[only];
+ return {profile:clean(S.profile),cycles:idxs.map(ci=>{let c=S.cycles[ci];return {title:c.plan.title,baseline:c.plan.baseline,goal:c.plan.goal,...(ci===S.cycles.length-1?{cycleId:c.id,revision:c.revision??0}:{}),weeks:c.plan.weeks.flatMap((w,wi)=>{
+ let groups={},daily=[],has=false;
+ w.days.forEach((d,di)=>{let log=c.logs[wi+'/'+di]??{},f=clean(log.feedback);if(Object.keys(f).length||log.start||log.end){has=true;daily.push([di+1,f,log.start&&log.end?fmt((Date.parse(log.end)-Date.parse(log.start))/60000):null])}d.exercises.forEach((e,ei)=>{let k=[e.lift,e.category,e.name].join('/'),g=groups[k]??={p:0,n:0,pt:0,unknown:0,t:0,r:[],delta:[],top:null,best:null,bins:[0,0,0,0,0],partial:0};e.sets.forEach((p,si)=>{g.p++;if(p.weight==null)g.unknown++;else g.pt+=p.weight*p.reps;let r=log.sets?.[ei+'/'+si];if(r){has=true;if(!done(r))g.partial++}if(!done(r))return;g.n++;g.t+=r.weight*r.reps;g.r.push(+r.rpe);g.delta.push(r.rpe-p.rpe);let row=[+r.weight,+r.reps,+r.rpe];if(!g.top||row[0]>g.top[0])g.top=row;let v=r.weight*(1+r.reps/30);if(!g.best||v>g.best[0])g.best=[fmt(v),...row];let base=c.plan.baseline[e.lift];if(base){let q=r.weight/base*100;g.bins[q<60?0:q<70?1:q<80?2:q<90?3:4]++}})})});let f=clean(c.weekly[wi]);if(!has&&!Object.keys(f).length)return [];return [{week:wi+1,purpose:w.purpose,load:Object.entries(groups).map(([k,g])=>[k,g.p,g.n,g.partial,g.unknown?null:fmt(g.pt),g.n?fmt(g.t):null,avg(g.r),avg(g.delta),g.top,g.best,g.n&&k.includes("/主项/")?g.bins:null]),daily,weekly:f}];})}})};
+}
+function aiText(){let c=active(),data=compactData();data.cycles=data.cycles.map((x,i)=>{let old=i<data.cycles.length-1;return old?{...x,weeks:x.weeks.map(w=>({week:w.week,load:w.load.filter(r=>r[0].includes('/主项/')),weekly:w.weekly,daily:w.daily}))}:x});if(c){data.currentPlan=c.plan.weeks.map(w=>[w.purpose,w.days.map(d=>[d.label,d.exercises.map(e=>[e.name,e.lift,e.category,e.sets.map(s=>[s.role,s.weight,s.reps,s.rpe])])])]);}return `你是力量举教练。根据个人档案、历史收益、现有处方及实际记录，独立分析三项渐进超负荷、疲劳恢复、弱点突破，然后重新设计完整可执行的新周期。自主决定周期长度、周期化策略、频率、组数、强度、RPE、变式与辅助动作，遵守用户时间器械及伤病限制。可保留有效设计，不必沿用旧计划；说明依据及不确定性。问卷仅为初始假设，缺失不等于零或正常，不编造。没有实际记录时仅作初始处方评估。必须返回完整新处方，不得只返回报告。若输出较长，请生成完整JSON文件，不得截断。
+${FORMAT_DOC}
+来源 cycleId=${JSON.stringify(c?.id??null)}，revision=${c?.revision??0}。
+load列：动作分类名称、计划组、完成组、不完整组、计划吨位kg、实际吨位kg、平均RPE、RPE偏差、最重组[kg,次数,RPE]、最佳估算1RM组[e1RM,kg,次数,RPE]、主项实际强度组数[<60%,60–<70%,70–<80%,80–<90%,≥90%]。daily为日序号、反馈、时长分钟。未记录周不代表缺训。currentPlan为[周目的,训练日数组]，日为[名称,动作数组]，动作为[名称,归属,分类,组数组]，组为[角色,kg,次数,RPE]。
+数据：
+`+JSON.stringify(data)}
+function askExportScope(){let box=$('scopebox');let opts=S.cycles.map((c,i)=>`<label><input type=radio name=scope value=${i} ${i===S.cycles.length-1?'checked':''}> ${esc(c.plan.title)}${i===S.cycles.length-1?' · 当前':''}</label>`).join('');box.style.display='block';box.innerHTML=`<div class=scopemodal><h3>选择要导出的训练数据</h3><small class=muted>可导出全部计划，或只导出某一个计划的训练记录。</small><label><input type=radio name=scope value=all ${S.cycles.length>1?'':'checked'}> 全部计划（含历史）</label>${opts}<div class=scopebtns><button class=primary onclick="confirmExport()">生成数据</button><button onclick="cancelExport()">取消</button></div></div>`;box.scrollIntoView({block:'nearest'})}
+function cancelExport(){$('scopebox').style.display='none';$('scopebox').innerHTML=''}
+function confirmExport(){let sel=document.querySelector('input[name=scope]:checked');let v=sel?.value??'all';let only=v==='all'?null:Number(v);$('scopebox').style.display='none';$('scopebox').innerHTML='';doExport(only)}
+function doExport(only){if(page!==3)go(3);let c=active();let d=compactData(only);let scopeName=only==null?'全部计划':(S.cycles[only]?.plan.title??'该计划');let payload={要求:'你是力量举教练。请基于以下真实训练数据，客观分析三大项渐进超负荷、疲劳管理与弱点突破，并给出下一阶段建议。数据缺失不等于零或正常，不编造引用。',输出指令:'分析完成后，必须额外输出一份完整的新训练计划 JSON 供本工具导入。该 JSON 的字段名、类型、嵌套层级、必填规则、范围与枚举必须与下方「输出字段规范」「输出格式要求」「JSON结构模板」完全一致，否则本工具无法识别导入。cycleId 与 revision 照抄本文件中的值；周期长度由你自主决定但必须完整输出所有周、训练日、动作与逐组处方，不得省略或用占位符；所有数字不要加引号。'+RPE_AUTOREG_RULE+LIMIT_TEST_RULE,输出字段规范:buildFieldSpec(),输出格式要求:FORMAT_DOC,JSON结构模板:aiTemplate(),导出范围:scopeName,cycleId:c?.id??null,revision:c?.revision??0,训练数据:d};let t=JSON.stringify(payload,null,2);$('exportbox').innerHTML='<small>训练数据 JSON 码 '+t.length+' 字符 · 导出范围：'+esc(scopeName)+'。已内嵌字段规范与输出格式要求，AI 按规范输出即可直接导入。可复制或下载后上传给AI分析。</small><textarea id=aiout readonly></textarea><button onclick="copyAI()">复制JSON码</button> <button onclick="downloadText(\'APEX-AI-analysis.json\',$(\'aiout\').value)">下载JSON文件</button>';$('aiout').value=t;$('exportbox').scrollIntoView({block:'nearest'})}
+function exportAnalysis(){if(page!==3)go(3);askExportScope()}
+function genNeed(){let c=active(),need=($('needInput').value||'').trim();if(!need){alert('请先输入你的需求');return}let payload={我的需求:need,生成要求:'①周期长度由你自主决定（'+PLAN_SPEC.weekCount.min+'–'+PLAN_SPEC.weekCount.max+'周），不得固定为10或12周，并在 rationale 中说明选择依据；②必须完整输出所有周次、训练日、动作与逐组处方，不得省略；③每个 plan 必须附上核心设计思路写入 rationale（非空字符串，成段中文），说明周期化策略、容量强度频率递进、减载依据、三大项渐进超负荷路径、疲劳管理与弱点突破、主项/变式目标RPE设定与按实际RPE动态调节重量的思路；④字段名、类型、嵌套层级严格遵循下方输出格式要求与JSON结构模板，weekCount 必须等于 weeks 数组长度，week 从1连续递增，phase 为周期化阶段。该段 rationale 会展示在训练日历表头下，禁止留空或敷衍。⑤'+RPE_AUTOREG_RULE+'；⑥'+LIMIT_TEST_RULE,cycleId:c?.id??null,revision:c?.revision??0,输出字段规范:buildFieldSpec(),输出格式要求:FORMAT_DOC,JSON结构模板:aiTemplate()};let t=JSON.stringify(payload,null,2);$('needbox').innerHTML='<small>需求码 '+t.length+' 字符。已包含你的需求 + 工具可识别的字段规范与 JSON 格式要求，AI 按此输出即可直接导入。</small><textarea id=needout readonly></textarea><button onclick="copyNeed()">复制需求码</button> <button onclick="downloadText(\'APEX-AI-need.json\',$(\'needout\').value)">下载需求文件</button>';$('needout').value=t;$('needbox').scrollIntoView({block:'nearest'})}
+async function copyNeed(){let t=$('needout');t.select();try{await navigator.clipboard.writeText(t.value);alert('已复制')}catch(e){alert('请长按文本手动复制')}}
+function exportAI(){if(page!==3)go(3);let t=aiText();$('exportbox').innerHTML='<small>处方需求码：'+t.length+'字符。超过6000字符建议下载文件上传AI，不要整段粘贴。</small><textarea id=aiout readonly></textarea><button onclick="copyAI()">复制处方需求码</button> <button onclick="downloadText(\'APEX-AI-prescription-request.txt\',aiText())">下载需求文件</button> <button onclick="download(\'APEX-AI-full.json\',S)">下载完整数据（深度分析/处方调整）</button>';$('aiout').value=t;$('exportbox').scrollIntoView({block:'nearest'})}
+async function copyAI(){let t=$('aiout');t.select();try{await navigator.clipboard.writeText(t.value);alert('已复制')}catch(e){alert('请长按文本手动复制')}}function downloadText(n,t){
+  let b=$('savemodal');
+  if(!b){try{let u=URL.createObjectURL(new Blob([t],{type:'application/json;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=n;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){alert('下载失败，请复制内容保存')}return}
+  window._saveName=n;window._saveText=t;
+  b.style.display='flex';
+  let shareBtn=canShareFile()?'<button class=primary onclick="doDownload()">📤 保存到文件</button>':'<button class=primary onclick="doDownload()">⬇ 下载 .json 文件</button>';
+  b.innerHTML=`<div class=savecard><h3>⬇ 导出 JSON 文件</h3><small class=muted>文件名：${esc(n)} · ${t.length} 字符</small><textarea id=savearea readonly spellcheck=false></textarea><div class=scopebtns>${shareBtn}<button onclick="copySave()">复制内容</button><button onclick="closeSave()">关闭</button></div><small class=muted>${canShareFile()?'点「保存到文件」调起系统面板，选择「存储到文件」即可存成 .json。':'点「下载」直接保存 .json；若浏览器不弹出保存、而是打开一页文字，请点「复制内容」粘贴后另存为 '+esc(n)+'。'}</small></div>`;
+  $('savearea').value=t;b.scrollIntoView({block:'center'})
+}
+function canShareFile(){try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(['x'],'x.json',{type:'application/json'})]}))}catch(e){return false}}
+async function doSave(n,t){
+  let blob=new Blob([t],{type:'application/json;charset=utf-8'});
+  // 1) 移动端：系统分享/保存到文件（真正的"直接存成文件"通道）
+  if(canShareFile()){
+    try{
+      let f=new File([blob],n,{type:'application/json'});
+      if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:n});return}
+    }catch(e){if(e&&e.name==='AbortError')return;/* 其他错误则继续降级 */}
+  }
+  // 2) 桌面/支持 download 的浏览器：直接下载
+  try{
+    if(navigator.msSaveOrOpenBlob){navigator.msSaveOrOpenBlob(blob,n);return}
+    let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=n;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    return
+  }catch(e){}
+  // 3) 兜底：复制
+  try{copySave();alert('此环境不支持直接保存，内容已复制，请粘贴保存')}catch(e){alert('请点「复制内容」手动保存')}
+}
+function doDownload(){let n=window._saveName||'export.json',t=window._saveText||'';doSave(n,t)}
+async function copySave(){let el=$('savearea');if(!el)return;el.select();try{await navigator.clipboard.writeText(el.value);alert('已复制，可粘贴保存为 .json 文件')}catch(e){try{document.execCommand('copy');alert('已复制')}catch(_){alert('请长按文本手动复制')}}}
+function closeSave(){let b=$('savemodal');if(b){b.style.display='none';b.innerHTML=''}}
+function download(n,x){downloadText(n,JSON.stringify(x,null,2))}
+async function restore(el){try{let a=JSON.parse(await el.files[0].text());if(!a.profile||!Array.isArray(a.cycles))throw Error('格式错误');a.cycles.forEach(c=>{validate(c.plan);if(!c.logs||!c.weekly)throw Error('缺少记录字段')});if(confirm('恢复备份将替换本机全部记录，确定？')){S=a;save();go(0)}}catch(e){alert('恢复失败：'+e.message)}}function clearCycle(){if(confirm('清除当前周期全部训练记录和反馈？原始处方及历史周期保留。')){active().logs={};active().weekly={};save();render()}}
+function render(){ $('nav').innerHTML=[[0,'首页','nav0'],[1,'训练日历','nav1'],[3,'训练计划','nav3']].map(([i,n,c])=>`<button class="${c} ${page===i||i===1&&page===2?'active':''}" onclick="go(${i})">${n}</button>`).join('');$('app').innerHTML=page===0?home():page===1?calendar():page===2?training():planPage();if(page===2)syncAutoWeights()}render();
+</script></html>
