@@ -54,6 +54,7 @@ header{flex-direction:column;align-items:flex-start;gap:13px;padding:20px 5% 15p
 
 /* Module color accents */
 .panel.accent-blue{border-color:#3d5a78;background:linear-gradient(160deg,#15212e,var(--panel) 65%)}.accent-blue .eyebrow{color:#7cc7ff}
+.export-actions{display:flex;gap:8px;flex-wrap:wrap}
 .panel.accent-teal{border-color:#2f5e56;background:linear-gradient(160deg,#12231f,var(--panel) 65%)}.accent-teal .eyebrow{color:#5fe3c0}
 .panel.accent-gold{border-color:#6e5a2a;background:linear-gradient(160deg,#241f12,var(--panel) 65%)}.accent-gold .eyebrow{color:#ffd166}
 .panel.accent-rose{border-color:#6e3a4a;background:linear-gradient(160deg,#241419,var(--panel) 65%)}.accent-rose .eyebrow{color:#ff9db4}
@@ -1101,7 +1102,7 @@ function aiNum(v){let n=Number(v);return Number.isFinite(n)?+n.toFixed(8):null}
 function aiRound1(v){let n=Number(v);return Number.isFinite(n)?Math.round(n*10)/10:null}
 function aiExportPanel(){
   if(!p)return '';
-  return `<section class="panel export-ai-panel accent-blue"><div class="toolbar"><div><div class="eyebrow">EXPORT FOR AI</div><h3>训练数据导出（给 AI 分析）</h3></div><button class="primary" onclick="exportPlanForAI()">导出当前计划 JSON ↓</button></div><p class="muted" style="margin:4px 0 0">仅导出「${esc(p.name)}」的训练记录：每个训练日的动作、组次、实际重量/次数/RPE、估算 1RM、训练量与每日总结，并附「给 AI 的输出要求」。把导出的 JSON 文件直接发给 AI，即可按统一格式得到训练情况与进展分析。</p></section>`;
+  return `<section class="panel export-ai-panel accent-blue"><div class="toolbar"><div><div class="eyebrow">EXPORT FOR AI</div><h3>训练数据导出（给 AI 分析）</h3></div><div class="export-actions"><button onclick="copyPlanAIJSON()">复制 JSON</button><button class="primary" onclick="exportPlanForAI()">下载 JSON ↓</button></div></div><p class="muted" style="margin:4px 0 0">仅导出「${esc(p.name)}」的训练记录：每个训练日的动作、组次、实际重量/次数/RPE、估算 1RM、训练量与每日总结，并附「给 AI 的输出要求」。点「复制 JSON」可直接粘贴给 AI；点「下载 JSON ↓」保存为文件。</p></section>`;
 }
 function buildPlanAIData(){
   if(!p)return null;
@@ -1197,6 +1198,26 @@ function buildPlanAIData(){
       ]
     }
   };
+}
+function copyPlanAIJSON(){
+  if(!p)return toast('请先选择计划');
+  try{
+    let text=JSON.stringify(buildPlanAIData(),null,2);
+    let ok=()=>toast('已复制当前计划训练数据（含给 AI 的输出要求），可直接粘贴给 AI');
+    let fail=(e)=>{console.error(e);toast('复制失败，请改用「下载 JSON ↓」')};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(ok).catch(()=>{legacyCopy(text,ok,fail)});
+    }else legacyCopy(text,ok,fail);
+  }catch(err){console.error(err);toast('复制失败：'+(err&&err.message||err))}
+}
+function legacyCopy(text,ok,fail){
+  try{
+    let ta=document.createElement('textarea');ta.value=text;
+    ta.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    let good=document.execCommand('copy');ta.remove();
+    good?ok():fail(new Error('execCommand failed'));
+  }catch(err){fail(err)}
 }
 function exportPlanForAI(){
   if(!p)return toast('请先选择计划');
